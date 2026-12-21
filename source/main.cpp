@@ -722,7 +722,7 @@ static void drawPanel() {
         while (std::getline(ss, l)) {
             size_t s = l.find('|'); if (s == std::string::npos) continue;
             put(l.substr(0, s), x, y, 18, DIM); y += 24;
-            y += put(l.substr(s + 1), x, y, 23, INK, true, 420) + 10;
+            y += put(l.substr(s + 1), x, y, 22, INK, true, 420) + 10;
             box(x, y, 420, 1, INK, 36); y += 12;
         }
     } else {

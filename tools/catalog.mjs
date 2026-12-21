@@ -59,7 +59,7 @@ const texts={
 };
 const s2perf=(fps,render,oc="Não precisa")=>["Quadros|"+fps,"Overclock|"+oc,"Render|"+render];
 const perf={
- bananza:["Na bateria|20 a 30 fps","No carregador|30 fps na maior parte do tempo, com a trava de 20 fps desligada","Temperatura no carregador|SOC 43 °C, placa 58 °C, carcaça 46 °C (medido no OLED)","Overclock|Necessário","sys-clk|CPU 1581, GPU 614, RAM 1600","Render|768x432","Ajustes|Sombras Off, Level of detail Lower","Se cair muito|Level of detail Lowest e render 640x360"],
+ bananza:["Quadros|30 fps se aguentar; senão, trava em 20","Médias de fps|Ainda não há números confiáveis","Overclock|Necessário: CPU 1581, GPU 614, RAM 1600","Memória|Compressão de RAM ligada por padrão","Relatos|Melhor no portátil; há falhas visuais","Ajustes sugeridos|Render 768x432 e sombras Off","Level of detail|Lower; se cair, Lowest e 640x360"],
  pokopia:s2perf("30 fps, com quedas em áreas cheias","960x540"),mtf:s2perf("30 fps","960x540"),
  ff:s2perf("Ainda sem medições","960x540"),mew:s2perf("Ainda sem medições","1024x576"),
  dusk:["Quadros|30 fps constantes, segundo o autor","Resolução|720p no portátil"],
