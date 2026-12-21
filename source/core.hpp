@@ -6,7 +6,7 @@
 #include <vector>
 
 struct Port {
-    std::string id, title, rail, kind, by, desc, need, repo, tag, asset, name, dest, rename, nro, color, accent, cover, series, perf;
+    std::string id, title, rail, kind, by, desc, need, repo, tag, asset, name, dest, rename, nro, color, accent, cover, series, perf, gfx, clocks;
     int strip = 0;
     bool full = false, ready = false, oc = false;
 };
@@ -21,6 +21,8 @@ struct Installed {
     bool present = false;  // o .nro existe no cartão
     std::string version;
     std::vector<std::string> files;
+    std::string at;        // onde o .nro está, a partir da raiz do cartão
+    bool outside = false;  // achado em outra pasta, instalado por outro app
 };
 
 extern std::string ROOT;                // "sdmc:" no Switch
@@ -37,6 +39,12 @@ std::string coverDir();                    // pasta das capas do usuário
 std::string coverCache(const std::string& id);  // capa baixada da internet
 bool fetchCover(const Port& p, std::atomic<bool>& stop);  // true = chegou uma capa nova
 void prepareCoverDir(const std::vector<Port>& ports);
+// Ports que já estão no cartão em outra pasta: id -> caminho do .nro
+std::map<std::string, std::string> scanSwitch(const std::vector<Port>& ports);
+std::string readSetting(const std::string& id, const std::string& key);
+void writeSetting(const std::string& id, const std::string& key, const std::string& value);
+std::vector<std::string> gfxNames(const Port& p);
+std::string applyGfx(const Port& p, const std::string& nroAt, int preset);  // "" = sucesso
 bool wildcard(const char* pat, const char* s);
 // Caminho relativo seguro para um item do zip; vazio = ignorar; false = pacote recusado.
 bool mapEntry(const Port& p, std::string name, std::string& out);

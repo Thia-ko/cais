@@ -27,6 +27,32 @@
    "desc": "O clássico do Nintendo 64 rodando nativo, com tela larga, mods e muitas melhorias opcionais.",
    "need": "oot.o2r em /switch/soh, gerado no PC a partir da sua ROM.",
    "series": "Zelda",
+   "gfx": [
+    {
+     "name": "Original (20 fps)",
+     "file": "shipofharkinian.json",
+     "set": {
+      "CVars.gSettings.InterpolationFPS": null,
+      "CVars.gSettings.InternalResolution": null
+     }
+    },
+    {
+     "name": "Mais fluido (30 fps)",
+     "file": "shipofharkinian.json",
+     "set": {
+      "CVars.gSettings.InterpolationFPS": 30,
+      "CVars.gSettings.InternalResolution": null
+     }
+    },
+    {
+     "name": "Economia de bateria",
+     "file": "shipofharkinian.json",
+     "set": {
+      "CVars.gSettings.InterpolationFPS": null,
+      "CVars.gSettings.InternalResolution": "f:0.75"
+     }
+    }
+   ],
    "color": "#1f6b4a",
    "accent": "#d9a441",
    "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/HEAD/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20-%20Ocarina%20of%20Time%20(USA).png"
@@ -209,6 +235,7 @@
    "desc": "DK e Pauline quebram tudo rumo ao centro do planeta.",
    "need": "Gere o jogo a partir do seu dump, no app do Ounce2NX para PC. O Cais não baixa este jogo.",
    "series": "Switch 2",
+   "clocks": "1581|614|1600",
    "perf": "Quadros|20 a 30 fps no OLED, só na bateria\nOverclock|Necessário\nsys-clk|CPU 1581, GPU 614, RAM 1600\nRender|768x432\nAjustes|Sombras Off, Level of detail Lower\nSe cair muito|Level of detail Lowest e render 640x360",
    "color": "#8a4b1c",
    "accent": "#ffd23f",

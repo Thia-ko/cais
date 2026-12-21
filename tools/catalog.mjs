@@ -66,6 +66,17 @@ const perf={
  unleashed:["Peso|Alto","Overclock|Moderado ajuda"],
 };
 const ounce="Gere o jogo a partir do seu dump, no app do Ounce2NX para PC. O Cais não baixa este jogo.";
+// Presets gráficos: só onde o formato do arquivo foi conferido no código do port.
+// "f:1.5" grava um número com casas decimais; null apaga a chave e volta ao padrão do port.
+const SOH="CVars.gSettings.";
+const gfx={
+ soh:[{name:"Original (20 fps)",file:"shipofharkinian.json",set:{[SOH+"InterpolationFPS"]:null,[SOH+"InternalResolution"]:null}},
+      {name:"Mais fluido (30 fps)",file:"shipofharkinian.json",set:{[SOH+"InterpolationFPS"]:30,[SOH+"InternalResolution"]:null}},
+      {name:"Economia de bateria",file:"shipofharkinian.json",set:{[SOH+"InterpolationFPS"]:null,[SOH+"InternalResolution"]:"f:0.75"}}],
+};
+// Clocks dos guias, no formato CPU|GPU|RAM em MHz
+const clocks={bananza:"1581|614|1600"};
+for(const p of ports){if(gfx[p.id])p.gfx=gfx[p.id];if(clocks[p.id])p.clocks=clocks[p.id]}
 for(const p of ports){if(texts[p.id])p.desc=texts[p.id];if(perf[p.id])p.perf=perf[p.id].join("\n");if(p.kind==="guide")p.need=ounce;if(p.ready)p.need=""}
 for(const id of [...Object.keys(texts),...Object.keys(perf)])if(!ports.some(p=>p.id===id))throw Error("texto sem port: "+id);
 // Ícones próprios, em uma cor só, caixa de 160x160

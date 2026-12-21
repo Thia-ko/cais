@@ -12,6 +12,9 @@
 #include <set>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <strings.h>
+#include <cctype>
+#include <cstdlib>
 #ifdef _WIN32
 #include <windows.h>
 #define mkdir(p, m) mkdir(p)
@@ -66,7 +69,8 @@ std::vector<Port> loadCatalog(const std::string& path, std::vector<std::string>&
         p.id = str(v, "id"); p.title = str(v, "title"); p.rail = str(v, "rail"); p.kind = str(v, "kind");
         p.by = str(v, "by"); p.desc = str(v, "desc"); p.need = str(v, "need"); p.repo = str(v, "repo");
         p.tag = str(v, "tag"); p.asset = str(v, "asset"); p.name = str(v, "name"); p.dest = str(v, "dest");
-        p.rename = str(v, "rename"); p.nro = str(v, "nro"); p.color = str(v, "color"); p.accent = str(v, "accent"); p.cover = str(v, "cover"); p.series = str(v, "series"); p.perf = str(v, "perf");
+        p.rename = str(v, "rename"); p.nro = str(v, "nro"); p.color = str(v, "color"); p.accent = str(v, "accent"); p.cover = str(v, "cover"); p.series = str(v, "series"); p.perf = str(v, "perf"); p.clocks = str(v, "clocks");
+        if (json_t* g = json_object_get(v, "gfx")) { char* d = json_dumps(g, JSON_COMPACT); if (d) { p.gfx = d; free(d); } }
         p.strip = (int)json_integer_value(json_object_get(v, "strip"));
         p.full = json_is_true(json_object_get(v, "full"));
         p.ready = json_is_true(json_object_get(v, "ready"));
@@ -352,6 +356,125 @@ void prepareCoverDir(const std::vector<Port>& ports) {
     if (FILE* f = fopen(path.c_str(), "rb")) { while ((n = fread(b, 1, sizeof b, f)) > 0) old.append(b, n); fclose(f); }
     if (old == t) return;
     if (FILE* f = fopen(path.c_str(), "wb")) { fwrite(t.data(), 1, t.size(), f); fclose(f); }
+}
+// ---------------------------------------------------------------- ports instalados por fora
+static std::string nacpName(const std::string& path) {  // nome do app gravado dentro do .nro
+    FILE* f = fopen(path.c_str(), "rb");
+    if (!f) return "";
+    unsigned char h[0x80], a[0x38]; std::string name; uint32_t size = 0; uint64_t off = 0, len = 0;
+    if (fread(h, 1, sizeof h, f) == sizeof h && !memcmp(h + 0x10, "NRO0", 4)) {
+        memcpy(&size, h + 0x18, 4);
+        if (!fseek(f, size, SEEK_SET) && fread(a, 1, sizeof a, f) == sizeof a && !memcmp(a, "ASET", 4)) {
+            memcpy(&off, a + 0x18, 8); memcpy(&len, a + 0x20, 8);
+            char n[0x201];
+            for (int l = 0; len >= 0x4000 && l < 16 && name.empty(); l++) {
+                if (fseek(f, (long)(size + off + l * 0x300), SEEK_SET) || fread(n, 1, 0x200, f) != 0x200) break;
+                n[0x200] = 0; name = n;
+            }
+        }
+    }
+    fclose(f);
+    return name;
+}
+static std::string squash(const std::string& s) { std::string o; for (unsigned char c : s) if (isalnum(c)) o += (char)tolower(c); return o; }
+std::map<std::string, std::string> scanSwitch(const std::vector<Port>& ports) {
+    std::vector<std::string> nros;
+    std::function<void(const std::string&, int)> walk = [&](const std::string& rel, int depth) {
+        DIR* d = opendir((ROOT + rel).c_str());
+        if (!d) return;
+        while (dirent* e = readdir(d)) {
+            std::string n = e->d_name, r = rel + "/" + n;
+            if (n.empty() || n[0] == '.') continue;
+            if (n.size() > 4 && !strcasecmp(n.c_str() + n.size() - 4, ".nro")) nros.push_back(r);
+            else if (depth < 2 && strcasecmp(n.c_str(), "Cais") && isDir(ROOT + r)) walk(r, depth + 1);
+        }
+        closedir(d);
+    };
+    walk("/switch", 0);
+    std::map<std::string, std::string> names, found; std::set<std::string> taken;
+    auto wanted = [&](const Port& p) { return p.kind != "guide" && !p.nro.empty() && !exists(ROOT + p.nro) && !found.count(p.id); };
+    for (auto& p : ports) {  // primeiro pelo nome do arquivo, que é mais certeiro
+        if (!wanted(p)) continue;
+        std::string base = p.nro.substr(p.nro.rfind('/') + 1);
+        for (auto& r : nros) if (!taken.count(r) && !strcasecmp(r.substr(r.rfind('/') + 1).c_str(), base.c_str())) { found[p.id] = r; taken.insert(r); break; }
+    }
+    for (auto& p : ports) {  // depois pelo nome gravado no .nro; cada arquivo vale para um jogo só
+        if (!wanted(p)) continue;
+        for (auto& r : nros) {
+            if (taken.count(r)) continue;
+            if (!names.count(r)) names[r] = squash(nacpName(ROOT + r));
+            const std::string& n = names[r];
+            if (!n.empty() && (n == squash(p.title) || n == squash(p.by))) { found[p.id] = r; taken.insert(r); break; }
+        }
+    }
+    return found;
+}
+
+// ---------------------------------------------------------------- ajustes de cada port
+static std::string settingsPath() { return ROOT + BASE + "/ajustes.json"; }
+std::string readSetting(const std::string& id, const std::string& key) {
+    json_t* j = json_load_file(settingsPath().c_str(), 0, nullptr);
+    std::string r = str(json_object_get(j, id.c_str()), key.c_str());
+    json_decref(j);
+    return r;
+}
+void writeSetting(const std::string& id, const std::string& key, const std::string& value) {
+    std::string path = settingsPath();
+    if (!mkdirs(path)) return;
+    json_t* j = json_load_file(path.c_str(), 0, nullptr);
+    if (!json_is_object(j)) { json_decref(j); j = json_object(); }
+    json_t* o = json_object_get(j, id.c_str());
+    if (!json_is_object(o)) { o = json_object(); json_object_set_new(j, id.c_str(), o); }
+    json_object_set_new(o, key.c_str(), json_string(value.c_str()));
+    if (!json_dump_file(j, (path + ".part").c_str(), JSON_INDENT(1))) replaceFile(path + ".part", path);
+    json_decref(j);
+}
+std::vector<std::string> gfxNames(const Port& p) {
+    std::vector<std::string> n;
+    json_t* l = json_loads(p.gfx.c_str(), 0, nullptr);
+    size_t i; json_t* v;
+    json_array_foreach(l, i, v) n.push_back(str(v, "name"));
+    json_decref(l);
+    return n;
+}
+static bool copyFile(const std::string& from, const std::string& to) {
+    FILE* a = fopen(from.c_str(), "rb"); if (!a) return false;
+    FILE* b = fopen(to.c_str(), "wb"); if (!b) { fclose(a); return false; }
+    char buf[8192]; size_t n; bool ok = true;
+    while ((n = fread(buf, 1, sizeof buf, a)) > 0) if (fwrite(buf, 1, n, b) != n) { ok = false; break; }
+    fclose(a); if (fclose(b)) ok = false;
+    return ok;
+}
+// Muda só as chaves do preset no arquivo do port; o resto fica como está. Guarda uma cópia do original na primeira vez.
+std::string applyGfx(const Port& p, const std::string& nroAt, int preset) {
+    json_t* list = json_loads(p.gfx.c_str(), 0, nullptr);
+    json_t* pre = json_array_get(list, preset);
+    std::string err, file = ROOT + nroAt.substr(0, nroAt.rfind('/')) + "/" + str(pre, "file");
+    json_t* cfg = nullptr;
+    if (!json_is_object(pre) || str(pre, "file").empty() || !safeRel(str(pre, "file"))) err = "Preset inválido.";
+    else if (exists(file) && !json_is_object(cfg = json_load_file(file.c_str(), 0, nullptr))) err = "O arquivo de configuração do port não pôde ser lido. Abra o port uma vez e tente de novo.";
+    else {
+        if (!cfg) cfg = json_object();
+        if (exists(file) && !exists(file + ".cais-original")) copyFile(file, file + ".cais-original");
+        const char* k; json_t* v;
+        json_object_foreach(json_object_get(pre, "set"), k, v) {
+            json_t* node = cfg; std::string key = k; size_t s;
+            while ((s = key.find('.')) != std::string::npos) {
+                std::string part = key.substr(0, s); key = key.substr(s + 1);
+                json_t* next = json_object_get(node, part.c_str());
+                if (!json_is_object(next)) { next = json_object(); json_object_set_new(node, part.c_str(), next); }
+                node = next;
+            }
+            const char* t = json_string_value(v);
+            if (json_is_null(v)) json_object_del(node, key.c_str());
+            else if (t && !strncmp(t, "f:", 2)) json_object_set_new(node, key.c_str(), json_real(atof(t + 2)));
+            else json_object_set(node, key.c_str(), v);
+        }
+        if (!mkdirs(file) || json_dump_file(cfg, (file + ".part").c_str(), JSON_INDENT(4))) err = "Não foi possível gravar a configuração do port.";
+        else err = replaceFile(file + ".part", file);
+    }
+    json_decref(cfg); json_decref(list);
+    return err;
 }
 std::string removePort(const Port& p) {
     Installed in = readInstalled(p);

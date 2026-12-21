@@ -275,7 +275,7 @@ static std::vector<Rail> rails;
 static int rail = 0, button = 0; static bool detail = false, confirm = false, running = true;
 static float railPos = -1, artFade = 0; static std::string artNow, query, launch;
 static Uint32 artAt = 0, introAt = 0; static bool intro = false, typing = false, keyboard = false;
-enum { NONE, OPTIONS, PERF, PREP };  // painel lateral
+enum { NONE, OPTIONS, PERF, PREP, TUNE };  // painel lateral
 static int panel = NONE, panelFrom = NONE, panelSel = 0; static float panelIn = 0;
 struct Hit { SDL_Rect r; std::function<void()> f; };
 static std::vector<Hit> hits;
@@ -284,7 +284,13 @@ static std::string fold(const std::string& s) { std::string o; for (unsigned cha
 static void rebuild() {
     std::string keep = rails.empty() ? "" : rails[rail].name;
     std::map<std::string, int> sel; for (auto& r : rails) sel[r.name] = r.sel;
-    for (auto& p : ports) installed[p.id] = readInstalled(p);
+    auto elsewhere = scanSwitch(ports);
+    for (auto& p : ports) {
+        Installed in = readInstalled(p); in.at = p.nro;
+        auto f = elsewhere.find(p.id);
+        if (!in.present && f != elsewhere.end()) { in.present = in.outside = true; in.at = f->second; }
+        installed[p.id] = in;
+    }
     rails.clear();
     auto add = [&](const std::string& spec, std::function<bool(const Port&)> f) {  // nome|ícone|ano|cor
         std::stringstream ss(spec); std::string n, hex; Rail r;
@@ -308,6 +314,7 @@ static std::vector<Btn> infoButtons(const Port& p) {
     std::vector<Btn> b;
     if (!p.perf.empty()) b.push_back({"Desempenho", 5});
     if (!p.need.empty()) b.push_back({"Como preparar", 6});
+    if (p.kind != "guide" || !p.clocks.empty()) b.push_back({"Ajustes", 10});
     return b;
 }
 static std::vector<Btn> buttons(const Port& p, const Release& r) {
@@ -319,26 +326,96 @@ static std::vector<Btn> buttons(const Port& p, const Release& r) {
         if (!r.done) b.push_back({"Consultando a versão", 0});  // guarda o lugar, para a lista não pular
         else if (!r.error.empty()) b.push_back({"Tentar de novo", 4});
         else if (!has) b.push_back({in.partial ? "Instalar de novo" : "Instalar", 2});
+        else if (in.outside) {}  // instalado por outro app: o Cais não mexe
         else if (!in.tracked || in.version != r.version) b.push_back({in.tracked ? "Atualizar" : "Reinstalar pelo Cais", 2});
         if (in.tracked) b.push_back({"Remover", 3});
     }
     for (auto& i : infoButtons(p)) b.push_back(i);
     return b;
 }
+static bool clocksRaised();
 static std::vector<Btn> options() {
     auto b = infoButtons(cur());
     b.push_back({query.empty() ? "Buscar jogo" : "Nova busca", 7}); b.push_back({"Recarregar capas", 8});
     b.push_back({soundMuted() ? "Som: desligado" : "Som: ligado", 9});
+    if (clocksRaised()) b.push_back({"Voltar clocks ao normal", 11});
     return b;
 }
 static void search(); static void toggleSound(); static void reloadCovers();
-static void openPanel(int which) { panelFrom = panel; panel = which; if (which == OPTIONS) panelSel = 0; if (panelFrom == NONE) panelIn = 0; }
+// ---------------------------------------------------------------- overclock pelo sys-clk
+// O Cais só liga um ajuste temporário; ele some quando o Cais abre de novo ou o console reinicia.
+#ifdef __SWITCH__
+static Service sysclk;
+static bool sysclkRunning() {  // pedir um serviço que não existe trava; o sys-clk faz este teste antes
+    Handle h; SmServiceName n = smEncodeName("sys:clk");
+    bool running = R_FAILED(smRegisterService(&h, n, false, 1));
+    if (!running) { smUnregisterService(n); svcCloseHandle(h); }
+    return running;
+}
+static bool clocksAvailable() { return serviceIsActive(&sysclk) || (sysclkRunning() && R_SUCCEEDED(smGetService(&sysclk, "sys:clk"))); }
+static bool setClock(u32 module, u32 mhz) { struct { u32 module, hz; } a{module, mhz * 1000000}; return R_SUCCEEDED(serviceDispatchIn(&sysclk, 8, a)); }
+#else
+static bool clocksAvailable() { return getenv("CAIS_SYSCLK") != nullptr; }
+static bool setClock(unsigned module, unsigned mhz) { printf("sys-clk %s=%u\n", module == 0 ? "cpu" : module == 1 ? "gpu" : "mem", mhz); return true; }
+#endif
+static std::string raisedFlag() { return ROOT + "/config/cais/overclock-ligado"; }
+static bool clocksRaised() { if (FILE* f = fopen(raisedFlag().c_str(), "rb")) { fclose(f); return true; } return false; }
+static bool setClocks(unsigned cpu, unsigned gpu, unsigned mem) {
+    if (!clocksAvailable()) return false;
+    bool ok = setClock(0, cpu) && setClock(1, gpu) && setClock(2, mem);
+    if (cpu || gpu || mem) { if (FILE* f = fopen(raisedFlag().c_str(), "wb")) fclose(f); } else remove(raisedFlag().c_str());
+    return ok;
+}
+struct Preset { std::string key, label; unsigned cpu, gpu, mem; };
+static std::vector<Preset> ocPresets(const Port& p) {
+    std::vector<Preset> v{{"", "Desligado", 0, 0, 0}, {"leve", "Leve", 1428, 460, 1600}, {"forte", "Forte", 1785, 614, 1600}};
+    unsigned c = 0, g = 0, m = 0;
+    if (sscanf(p.clocks.c_str(), "%u|%u|%u", &c, &g, &m) == 3) v.push_back({"guia", "Do guia", c, g, m});
+    return v;
+}
+static int ocIndex(const Port& p) { auto v = ocPresets(p); std::string k = readSetting(p.id, "overclock"); for (size_t i = 0; i < v.size(); i++) if (v[i].key == k) return (int)i; return 0; }
+static std::string tuneText;
+static std::vector<Btn> tuneRows(const Port& p) {
+    auto oc = ocPresets(p)[ocIndex(p)]; std::vector<Btn> b;
+    b.push_back({"Overclock: " + oc.label, 20});
+    auto g = gfxNames(p);
+    if (!g.empty() && installed[p.id].present) { std::string n = readSetting(p.id, "graficos"); b.push_back({"Gráficos: " + (n.empty() ? std::string("sem mudança") : n), 21}); }
+    if (p.kind == "guide" && oc.cpu) b.push_back({"Ligar o overclock agora", 22});
+    return b;
+}
+static void tuneAct(const Port& p, int a) {
+    if (a == 20) {
+        auto v = ocPresets(p); int i = (ocIndex(p) + 1) % (int)v.size();
+        writeSetting(p.id, "overclock", v[i].key);
+        tuneText = !v[i].cpu ? "Sem overclock para este jogo." : !clocksAvailable() ? "O sys-clk não está rodando. Instale ou ative o sys-clk para usar o overclock." :
+                   "CPU " + std::to_string(v[i].cpu) + ", GPU " + std::to_string(v[i].gpu) + ", RAM " + std::to_string(v[i].mem) + " MHz. " +
+                   (p.kind == "guide" ? "Use “Ligar o overclock agora” antes de abrir o jogo." : "Liga quando você abrir o port pelo Cais.");
+        soundPlay(SND_MOVE);
+    }
+    if (a == 21) {
+        auto g = gfxNames(p); std::string n = readSetting(p.id, "graficos"); int i = 0;
+        for (size_t k = 0; k < g.size(); k++) if (g[k] == n) i = ((int)k + 1) % (int)g.size();
+        std::string e = applyGfx(p, installed[p.id].at, i);
+        if (e.empty()) { writeSetting(p.id, "graficos", g[i]); tuneText = "Gravado na configuração do port. Vale na próxima vez que ele abrir."; soundPlay(SND_OK); }
+        else { tuneText = e; soundPlay(SND_ERROR); }
+    }
+    if (a == 22) {
+        auto oc = ocPresets(p)[ocIndex(p)];
+        if (setClocks(oc.cpu, oc.gpu, oc.mem)) { tuneText = "Overclock ligado. Volta ao normal quando você abrir o Cais de novo ou reiniciar o console."; soundPlay(SND_DONE); }
+        else { tuneText = "O sys-clk não está rodando. Instale ou ative o sys-clk para usar o overclock."; soundPlay(SND_ERROR); }
+    }
+}
+static void openPanel(int which) { panelFrom = panel; panel = which; if (which == OPTIONS || which == TUNE) panelSel = 0; if (which == TUNE) tuneText.clear(); if (panelFrom == NONE) panelIn = 0; }
 static void act(int a) {
     const Port p = cur();
 #ifdef __SWITCH__
-    if (a == 1) { launch = ROOT + p.nro; running = false; }
+    if (a == 1) {
+        auto oc = ocPresets(p)[ocIndex(p)];
+        if (oc.cpu) setClocks(oc.cpu, oc.gpu, oc.mem);
+        launch = ROOT + installed[p.id].at; running = false;
+    }
 #else
-    if (a == 1) { SDL_LockMutex(mtx); resultText = "No computador dá para ver e baixar. Para jogar, abra no Switch."; resultOk = false; SDL_UnlockMutex(mtx); launch = ROOT + p.nro; }
+    if (a == 1) { SDL_LockMutex(mtx); resultText = "No computador dá para ver e baixar. Para jogar, abra no Switch."; resultOk = false; SDL_UnlockMutex(mtx); launch = ROOT + installed[p.id].at; auto oc = ocPresets(p)[ocIndex(p)]; if (oc.cpu) setClocks(oc.cpu, oc.gpu, oc.mem); }
 #endif
     if (a == 2) startInstall(p, release(p.id));
     if (a == 3) confirm = true;
@@ -348,6 +425,8 @@ static void act(int a) {
     if (a == 7) { panel = NONE; search(); }
     if (a == 8) { panel = NONE; reloadCovers(); }
     if (a == 9) toggleSound();
+    if (a == 10) openPanel(TUNE);
+    if (a == 11) { setClocks(0, 0, 0); soundPlay(SND_OK); SDL_LockMutex(mtx); resultText = "Clocks de volta ao normal"; resultOk = true; SDL_UnlockMutex(mtx); }
 }
 static void openDetail() { detail = true; button = 0; SDL_LockMutex(mtx); resultText.clear(); SDL_UnlockMutex(mtx); lookup(cur()); }
 static void runSearch() {
@@ -396,6 +475,15 @@ static void press(int k) {
         if (panelSel != was) soundPlay(SND_MOVE);
         if (k & A) { if (b[panelSel].act != 9 && b[panelSel].act != 8) soundPlay(SND_OK); act(b[panelSel].act); }
         else if (k & (B | X)) { panel = NONE; soundPlay(SND_BACK); }
+        return;
+    }
+    if (panel == TUNE) {
+        auto b = tuneRows(cur()); int was = panelSel;
+        if (k & UP) panelSel = std::max(0, panelSel - 1);
+        if (k & DOWN) panelSel = std::min((int)b.size() - 1, panelSel + 1);
+        if (panelSel != was) soundPlay(SND_MOVE);
+        if (k & A) tuneAct(cur(), b[panelSel].act);
+        else if (k & B) { panel = panelFrom; panelFrom = NONE; soundPlay(SND_BACK); }
         return;
     }
     if (panel) { if (k & (A | B)) { panel = panelFrom; panelFrom = NONE; soundPlay(SND_BACK); } return; }
@@ -571,10 +659,11 @@ static void drawDetail() {
         bool on = (int)i == button; int a = b[i].act;
         rbox(x, y, 400, 50, 10, INK, on ? 255 : 26);
         put(b[i].label, x + 22, y + 10, 23, on ? BG : INK, on, 0, 0, a ? 1 : .6f);
-        if (a == 5 || a == 6) put("›", x + 372, y + 6, 26, on ? BG : INK, false, 0, 1);
+        if (a == 5 || a == 6 || a == 10) put("›", x + 372, y + 6, 26, on ? BG : INK, false, 0, 1);
         hits.push_back({{x, y, 400, 50}, [i, a] { button = (int)i; if (a) { soundPlay(SND_OK); act(a); } }});
     }
     std::string m = msg.empty() && r.done ? r.error : msg; bool okm = !msg.empty() && good;
+    if (m.empty() && in.outside) { m = "Já está no cartão, em " + in.at + "."; okm = true; }
     if (m.empty() && in.tracked && r.done && !in.partial) { m = in.version == r.version ? "Você tem a versão mais nova." : "Há uma versão nova."; okm = true; }
     if (!m.empty()) soft(m, x, 616, 20, okm ? OKC : HOT, false, 776);
     if (!b.empty()) e = hint("A", "Escolher", e);
@@ -602,7 +691,7 @@ static void drawPanel() {
     box(X, 0, W, 720, {(Uint8)(c.r / 5), (Uint8)(c.g / 5), (Uint8)(c.b / 5), 255}); box(X, 0, 2, 720, INK, 60);
     if (panel) { hits.clear(); hits.push_back({{0, 0, 780, 720}, [] { press(B); }}); }
     int x = (int)X + 40, y = 44;
-    put(shown == OPTIONS ? "Opções" : shown == PERF ? "Desempenho" : "Como preparar", x, y, 32, INK, true); y += 44;
+    put(shown == OPTIONS ? "Opções" : shown == PERF ? "Desempenho" : shown == TUNE ? "Ajustes" : "Como preparar", x, y, 32, INK, true); y += 44;
     put(p.title, x, y, 20, DIM, false, 420); y += 52;
     if (shown == OPTIONS) {
         auto b = options(); panelSel = std::max(0, std::min(panelSel, (int)b.size() - 1));
@@ -611,9 +700,23 @@ static void drawPanel() {
             if (i && a == 7) { box(x, y + 4, 420, 1, INK, 50); y += 18; }  // separa o jogo do aplicativo
             if (on) rbox(x - 16, y, 452, 50, 10, INK);
             put(b[i].label, x, y + 10, 23, on ? BG : INK, on);
-            if (a == 5 || a == 6) put("›", x + 414, y + 6, 26, on ? BG : INK, false, 0, 1);
+            if (a == 5 || a == 6 || a == 10) put("›", x + 414, y + 6, 26, on ? BG : INK, false, 0, 1);
             if (panel) hits.push_back({{x - 16, y, 452, 50}, [i] { panelSel = (int)i; press(A); }});
         }
+    } else if (shown == TUNE) {
+        auto b = tuneRows(p); panelSel = std::max(0, std::min(panelSel, (int)b.size() - 1));
+        for (size_t i = 0; i < b.size(); i++, y += 60) {
+            bool on = (int)i == panelSel;
+            if (on) rbox(x - 16, y, 452, 50, 10, INK);
+            put(b[i].label, x, y + 10, 23, on ? BG : INK, on);
+            if (panel) hits.push_back({{x - 16, y, 452, 50}, [i] { panelSel = (int)i; press(A); }});
+        }
+        y += 16; box(x, y, 420, 1, INK, 36); y += 20;
+        Installed& in = installed[p.id];
+        std::string note = !tuneText.empty() ? tuneText : !clocksAvailable() ? "O sys-clk não está rodando, então o overclock fica guardado mas não liga." :
+                           "A muda a opção. O overclock é temporário: volta ao normal quando você abrir o Cais de novo ou reiniciar o console.";
+        y += put(note, x, y, 20, INK, false, 420) + 18;
+        if (in.outside) put("Encontrado em " + in.at + ", instalado por outro app.", x, y, 18, DIM, false, 420);
     } else if (shown == PERF) {
         std::stringstream ss(p.perf); std::string l;
         while (std::getline(ss, l)) {
@@ -632,6 +735,7 @@ static void drawPanel() {
     }
     int e = 1232; if (panelIn < .9f) return;
     if (shown == OPTIONS) e = hint("A", "Escolher", e);
+    if (shown == TUNE) e = hint("A", "Mudar", e);
     hint("B", "Voltar", e);
 }
 static void frame() {
@@ -685,6 +789,7 @@ int main(int, char**) {
     SDL_Thread* th = SDL_CreateThreadWithStackSize(worker, "worker", 512 * 1024, nullptr);
     ports = loadCatalog(RES + "/catalog.json", railNames);
     if (!ports.empty()) { rebuild(); prepareCoverDir(ports); startCovers(ports); }
+    if (clocksRaised()) setClocks(0, 0, 0);  // o overclock que o Cais ligou dura só até a próxima abertura
     soundInit();
     if (FILE* q = fopen((ROOT + "/config/cais/mudo").c_str(), "rb")) { fclose(q); soundMute(true); }
     if (!ports.empty() && !getenv("CAIS_SCRIPT")) { intro = true; introAt = SDL_GetTicks(); soundPlay(SND_BOOT); }
@@ -757,7 +862,7 @@ int main(int, char**) {
             frame(); SDL_RenderReadPixels(ren, nullptr, SDL_PIXELFORMAT_ARGB8888, s->pixels, s->pitch); SDL_SaveBMP(s, c.c_str() + 5); SDL_FreeSurface(s);
         }
         spin(1);
-        if (!ports.empty()) { SDL_LockMutex(mtx); printf("%-14s %s | %s | %s\n", c.c_str(), cur().id.c_str(), panel == OPTIONS ? "opções" : panel == PERF ? "desempenho" : panel == PREP ? "preparar" : detail ? "detalhe" : rails[rail].name.c_str(), resultText.c_str()); SDL_UnlockMutex(mtx); }
+        if (!ports.empty()) { SDL_LockMutex(mtx); printf("%-14s %s | %s | %s\n", c.c_str(), cur().id.c_str(), panel == OPTIONS ? "opções" : panel == PERF ? "desempenho" : panel == PREP ? "preparar" : panel == TUNE ? "ajustes" : detail ? "detalhe" : rails[rail].name.c_str(), resultText.c_str()); SDL_UnlockMutex(mtx); }
     }
     if (!launch.empty()) printf("abrir %s\n", launch.c_str());
 #endif
