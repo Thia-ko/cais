@@ -1,0 +1,24 @@
+#!/bin/bash
+# Roda dentro do contêiner (docker/Dockerfile). Uso: build.sh art | pc | nro
+set -e
+cd "$(dirname "$0")"; mkdir -p build romfs/art
+case "$1" in
+art)
+  mkdir -p /usr/share/fonts/cais; cp romfs/fonts/*.ttf /usr/share/fonts/cais/; fc-cache -f
+  ls build/svg/*.svg | xargs -P 6 -I{} sh -c 'rsvg-convert "$1" -o "build/$(basename "$1" .svg).png"' _ {}
+  rm -f romfs/art/*
+  for f in build/*_bg.png; do convert "$f" -quality 88 "romfs/art/$(basename "$f" .png).jpg"; done
+  for f in build/svg/*.svg; do n=$(basename "$f" .svg); case "$n" in *_bg|icon);; *) convert "build/$n.png" -strip "romfs/art/$n.png";; esac; done
+  convert build/icon.png -quality 92 icon.jpg ;;
+pc)
+  g++ -std=c++17 -O1 -g -fsanitize=address,undefined -Wall -Wextra source/*.cpp -o build/cais-pc $(pkg-config --cflags --libs sdl2 SDL2_ttf SDL2_image libcurl jansson minizip) -lmbedtls -lmbedcrypto ;;
+nro)
+  . /opt/devkitpro/switchvars.sh
+  PC=/opt/devkitpro/portlibs/switch/bin/aarch64-none-elf-pkg-config
+  ARCH="-march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE"
+  for s in core main; do aarch64-none-elf-g++ $ARCH -std=gnu++17 -O2 -ffunction-sections -Wall -D__SWITCH__ -I/opt/devkitpro/libnx/include -I/opt/devkitpro/portlibs/switch/include $($PC --cflags sdl2 SDL2_ttf SDL2_image libcurl jansson minizip) -c source/$s.cpp -o build/$s.o & done; wait
+  aarch64-none-elf-g++ -specs=/opt/devkitpro/libnx/switch.specs $ARCH build/core.o build/main.o -o build/Cais.elf -L/opt/devkitpro/libnx/lib -L/opt/devkitpro/portlibs/switch/lib -Wl,--gc-sections $($PC --static --libs SDL2_ttf SDL2_image sdl2 libcurl jansson minizip) -lmbedtls -lmbedx509 -lmbedcrypto -lnx
+  nacptool --create "Cais" "Cais" "0.1.0" build/Cais.nacp
+  elf2nro build/Cais.elf build/Cais.nro --icon=icon.jpg --nacp=build/Cais.nacp --romfsdir=romfs
+  ls -l build/Cais.nro ;;
+esac

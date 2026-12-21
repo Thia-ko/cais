@@ -1,0 +1,38 @@
+#pragma once
+#include <atomic>
+#include <functional>
+#include <map>
+#include <string>
+#include <vector>
+
+struct Port {
+    std::string id, title, rail, kind, by, desc, need, repo, tag, asset, name, dest, rename, nro, color, accent;
+    int strip = 0;
+    bool full = false, ready = false, oc = false;
+};
+struct Release {
+    bool done = false;
+    std::string error, version, url, file, sha256, md5;
+    long long size = 0;
+};
+struct Installed {
+    bool tracked = false;  // instalado por este app
+    bool partial = false;  // a última instalação não terminou
+    bool present = false;  // o .nro existe no cartão
+    std::string version;
+    std::vector<std::string> files;
+};
+
+extern std::string ROOT;                // "sdmc:" no Switch
+extern std::atomic<bool> g_cancel;
+extern std::atomic<int> g_progress;     // 0..1000
+using Stage = std::function<void(const std::string&)>;
+
+std::vector<Port> loadCatalog(const std::string& path, std::vector<std::string>& rails);
+Release resolveRelease(const Port& p);
+std::string installPort(const Port& p, const Release& r, const Stage& stage);  // "" = sucesso
+std::string removePort(const Port& p);
+Installed readInstalled(const Port& p);
+bool wildcard(const char* pat, const char* s);
+// Caminho relativo seguro para um item do zip; vazio = ignorar; false = pacote recusado.
+bool mapEntry(const Port& p, std::string name, std::string& out);
