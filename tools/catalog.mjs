@@ -34,6 +34,20 @@ export const ports = [
  s2("ff","Fast Fusion",{desc:"Tem perfil pronto e não exige overclock. Ainda sem medições de fps.",need:"Render padrão de 960x540.\nGere o jogo a partir do seu dump, no app do Ounce2NX para PC.",c:["#1f3f77","#ff5d5d"],art:"ship"}),
  s2("mew","Mewgenics",{desc:"Perfil experimental, sem exigência de overclock. Ainda sem medições de fps.",need:"Render padrão de 1024x576.\nGere o jogo a partir do seu dump, no app do Ounce2NX para PC.",c:["#6b5a7a","#f1b9a5"],art:"cat"}),
 ];
+// Capas originais: só os endereços. O app baixa para o cartão SD; nenhuma imagem fica no repositório.
+const lr=(s,n)=>"https://raw.githubusercontent.com/libretro-thumbnails/"+s+"/HEAD/Named_Boxarts/"+encodeURIComponent(n)+".png";
+const st=n=>"https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/"+n+"/library_600x900.jpg";
+const hb=n=>"https://switch.cdn.fortheusers.org/packages/"+n+"/icon.png";
+const N64="Nintendo_-_Nintendo_64",GC="Nintendo_-_GameCube";
+const covers={
+ soh:lr(N64,"Legend of Zelda, The - Ocarina of Time (USA)"),"2ship":lr(N64,"Legend of Zelda, The - Majora's Mask (USA)"),
+ oot3d:lr("Nintendo_-_Nintendo_3DS","Legend of Zelda, The - Ocarina of Time 3D (USA) (En,Fr,Es)"),dusk:lr(GC,"Legend of Zelda, The - Twilight Princess (USA)"),
+ tmc:lr("Nintendo_-_Game_Boy_Advance","Legend of Zelda, The - The Minish Cap (USA)"),mkdd:lr(GC,"Mario Kart - Double Dash!! (USA)"),acgc:lr(GC,"Animal Crossing (USA)"),
+ ghost:lr(N64,"Super Mario 64 (USA)"),dock:lr(N64,"Banjo-Kazooie (USA)"),pd:lr(N64,"Perfect Dark (USA)"),unleashed:lr("Nintendo_-_Wii","Sonic Unleashed (USA)"),
+ s3air:lr("Sega_-_Mega_Drive_-_Genesis","Sonic The Hedgehog 3 (USA)"),fh2:lr("DOS","Heroes of Might and Magic II (Deluxe Edition)"),
+ hl2:st(220),gtasa:st(12120),orct2:st(285330),ottd:st(1536610),mew:st(686060),srb2:hb("sonicroboblast2"),srb2k:hb("SRB2Kart"),
+};
+for(const id in covers)if(!ports.some(p=>p.id===id))throw Error("capa sem port: "+id);
 // ---------- desenhos originais, em uma caixa de 400x400 ----------
 const P=(d,f,x="")=>`<path d="${d}" fill="${f}" ${x}/>`, C=(x,y,r,f,e="")=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`, R=(x,y,w,h,f,r=0,e="")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${e}/>`;
 const D="#1a1210",W="#fff6e6",sh="rgba(0,0,0,.22)";
@@ -78,6 +92,6 @@ for(const p of ports){
 }
 fs.writeFileSync("build/svg/_sombra.svg",`<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><defs><linearGradient id="l"><stop offset="0" stop-color="#15100f" stop-opacity=".9"/><stop offset=".5" stop-color="#15100f" stop-opacity=".6"/><stop offset=".85" stop-color="#15100f" stop-opacity="0"/></linearGradient><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#15100f" stop-opacity="0"/><stop offset=".62" stop-color="#15100f"/></linearGradient></defs>${R(0,0,1280,720,"url(#l)")}${R(0,0,1280,720,"url(#b)")}</svg>`);
 fs.writeFileSync("build/svg/icon.svg",`<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">${R(0,0,256,256,"#ff5a3c")}${C(190,70,34,"#ffd98a")}${P("M0 176Q32 156 64 176T128 176 192 176 256 176V256H0Z","#1b4a52")}${P("M0 204Q32 186 64 204T128 204 192 204 256 204V256H0Z","#123338")}${R(26,140,160,24,"#5a2a1c",4)}${R(44,160,18,70,"#3c1a11")}${R(146,160,18,70,"#3c1a11")}${P("M78 140V92H66Q58 92 58 82T66 72H138Q146 72 146 82T138 92H126V140Z","#fff6e6")}${P("M102 72H138Q146 72 146 82T138 92H126V140H102Z","rgba(0,0,0,.14)")}</svg>`);
-const out=ports.map(({c,art,...p})=>({...p,color:c[0],accent:c[1]}));
+const out=ports.map(({c,art,...p})=>({...p,color:c[0],accent:c[1],...(covers[p.id]&&{cover:covers[p.id]})}));
 fs.writeFileSync("romfs/catalog.json",JSON.stringify({version:1,rails:["Zelda","Nintendo","Sonic","Livres","PC","Switch 2"],ports:out},null,1));
 console.log(out.length,"ports");

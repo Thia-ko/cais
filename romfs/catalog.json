@@ -23,7 +23,8 @@
    "desc": "O clássico do Nintendo 64 rodando nativo, com tela larga, mods e muitas melhorias opcionais.",
    "need": "oot.o2r em /switch/soh, gerado no PC a partir da sua ROM.",
    "color": "#1f6b4a",
-   "accent": "#d9a441"
+   "accent": "#d9a441",
+   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/HEAD/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20-%20Ocarina%20of%20Time%20(USA).png"
   },
   {
    "id": "2ship",
@@ -39,7 +40,8 @@
    "desc": "Três dias até a lua cair. Port nativo com giroscópio e vibração.",
    "need": "mm.o2r em /switch/2ship-switch, gerado no PC com a versão 5.0.1.",
    "color": "#4b2a63",
-   "accent": "#e2793f"
+   "accent": "#e2793f",
+   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/HEAD/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20-%20Majora's%20Mask%20(USA).png"
   },
   {
    "id": "oot3d",
@@ -55,7 +57,8 @@
    "desc": "A versão do 3DS, com toque na tela e importação do cartucho na primeira abertura.",
    "need": "Dump descriptografado do seu cartucho em /switch/oot3dre.",
    "color": "#15616b",
-   "accent": "#f0c65a"
+   "accent": "#f0c65a",
+   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_3DS/HEAD/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20-%20Ocarina%20of%20Time%203D%20(USA)%20(En%2CFr%2CEs).png"
   },
   {
    "id": "dusk",
@@ -71,7 +74,8 @@
    "desc": "Hyrule ao anoitecer. O autor indica 30 fps constantes, em 720p no portátil.",
    "need": "Sua ISO, com o nome game.iso, em /switch/dusklight.",
    "color": "#59402f",
-   "accent": "#e8b04a"
+   "accent": "#e8b04a",
+   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/HEAD/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20-%20Twilight%20Princess%20(USA).png"
   },
   {
    "id": "tmc",
@@ -88,7 +92,8 @@
    "desc": "A aventura em miniatura do Game Boy Advance, recompilada para rodar sem emulador.",
    "need": "Sua ROM americana (.gba) em /switch/tmc. O nome não importa.",
    "color": "#3f7d2c",
-   "accent": "#e6503c"
+   "accent": "#e6503c",
+   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/HEAD/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20-%20The%20Minish%20Cap%20(USA).png"
   },
   {
    "id": "mkdd",
@@ -104,7 +109,8 @@
    "desc": "Dois pilotos por kart, texturas HD, itens novos e suporte a mods.",
    "need": "Seu disco americano (GM4E01) em /switch/MKDD-NX.",
    "color": "#c43a2b",
-   "accent": "#ffd34e"
+   "accent": "#ffd34e",
+   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/HEAD/Named_Boxarts/Mario%20Kart%20-%20Double%20Dash!!%20(USA).png"
   },
   {
    "id": "acgc",
@@ -120,7 +126,8 @@
    "desc": "A primeira vila, do GameCube, rodando nativa.",
    "need": "Seu disco americano (GAFE01) em .iso, .gcm ou .ciso, na pasta do port.",
    "color": "#3c8f6b",
-   "accent": "#f3d7a0"
+   "accent": "#f3d7a0",
+   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/HEAD/Named_Boxarts/Animal%20Crossing%20(USA).png"
   },
   {
    "id": "ghost",
@@ -137,7 +144,8 @@
    "desc": "O castelo e seus quadros em tela larga. A 2.0.0 é a última versão do projeto com arquivo para Switch.",
    "need": "Sua ROM americana ou japonesa em .z64.",
    "color": "#2f62b5",
-   "accent": "#f2c230"
+   "accent": "#f2c230",
+   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/HEAD/Named_Boxarts/Super%20Mario%2064%20(USA).png"
   },
   {
    "id": "dock",
@@ -154,7 +162,8 @@
    "desc": "O urso e o pássaro em um port nativo do projeto Lighthouse.",
    "need": "bk.o2r em /switch/Lighthouse, gerado no PC.",
    "color": "#2b7f94",
-   "accent": "#f28c38"
+   "accent": "#f28c38",
+   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/HEAD/Named_Boxarts/Banjo-Kazooie%20(USA).png"
   },
   {
    "id": "pd",
@@ -172,7 +181,8 @@
    "desc": "Espionagem do Nintendo 64 com mira moderna e alta resolução.",
    "need": "pd.ntsc-final.z64 em /switch/perfectdark/data.",
    "color": "#24262e",
-   "accent": "#e0463f"
+   "accent": "#e0463f",
+   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/HEAD/Named_Boxarts/Perfect%20Dark%20(USA).png"
   },
   {
    "id": "unleashed",
@@ -188,7 +198,8 @@
    "desc": "A versão de Xbox 360 recompilada. É pesado: vale testar com overclock moderado.",
    "need": "Os arquivos do seu jogo de Xbox 360 na pasta do port.",
    "color": "#1c4fa0",
-   "accent": "#ff8b3d"
+   "accent": "#ff8b3d",
+   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/HEAD/Named_Boxarts/Sonic%20Unleashed%20(USA).png"
   },
   {
    "id": "s3air",
@@ -202,7 +213,8 @@
    "desc": "Sonic 3 & Knuckles refeito em tela larga, com trilha remasterizada e mods.",
    "need": "Sua ROM de Sonic 3 & Knuckles na pasta do port.",
    "color": "#1577b8",
-   "accent": "#f7d23e"
+   "accent": "#f7d23e",
+   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Mega_Drive_-_Genesis/HEAD/Named_Boxarts/Sonic%20The%20Hedgehog%203%20(USA).png"
   },
   {
    "id": "srb2",
@@ -217,7 +229,8 @@
    "desc": "Jogo de fãs completo em 3D, feito sobre o motor de Doom.",
    "need": "Nada. É só instalar e jogar.",
    "color": "#2356c7",
-   "accent": "#5fd0a5"
+   "accent": "#5fd0a5",
+   "cover": "https://switch.cdn.fortheusers.org/packages/sonicroboblast2/icon.png"
   },
   {
    "id": "srb2k",
@@ -232,7 +245,8 @@
    "desc": "Corrida de kart com jogo online e muitas pistas. A abertura demora um pouco.",
    "need": "Nada. É só instalar e jogar.",
    "color": "#d1495b",
-   "accent": "#ffd166"
+   "accent": "#ffd166",
+   "cover": "https://switch.cdn.fortheusers.org/packages/SRB2Kart/icon.png"
   },
   {
    "id": "smw",
@@ -292,7 +306,8 @@
    "desc": "Construa uma empresa de transportes com trens, estradas e aviões.",
    "need": "Nada para começar.",
    "color": "#356a55",
-   "accent": "#f0b84b"
+   "accent": "#f0b84b",
+   "cover": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1536610/library_600x900.jpg"
   },
   {
    "id": "2048",
@@ -323,7 +338,8 @@
    "desc": "City 17 no portátil. A instalação dos dados é manual e tem vários passos.",
    "need": "Os dados do seu jogo e as bibliotecas do app Android. Veja o guia no GitHub do port.",
    "color": "#5b4a35",
-   "accent": "#f08a24"
+   "accent": "#f08a24",
+   "cover": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/220/library_600x900.jpg"
   },
   {
    "id": "gtasa",
@@ -339,7 +355,8 @@
    "desc": "A versão de celular adaptada para o Switch.",
    "need": "Os arquivos do seu jogo de Android em /switch/gtasa. Veja o guia no GitHub do port.",
    "color": "#a8452c",
-   "accent": "#f6b95b"
+   "accent": "#f6b95b",
+   "cover": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/12120/library_600x900.jpg"
   },
   {
    "id": "fh2",
@@ -353,7 +370,8 @@
    "desc": "Estratégia por turnos com motor novo e suporte a toque.",
    "need": "As pastas ANIM, DATA, MAPS e MUSIC do seu jogo em /switch/fheroes2.",
    "color": "#6d2f2f",
-   "accent": "#e2b75a"
+   "accent": "#e2b75a",
+   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/DOS/HEAD/Named_Boxarts/Heroes%20of%20Might%20and%20Magic%20II%20(Deluxe%20Edition).png"
   },
   {
    "id": "orct2",
@@ -367,7 +385,8 @@
    "desc": "Monte o parque e as montanhas-russas com o motor aberto OpenRCT2.",
    "need": "Os arquivos do RollerCoaster Tycoon 2 original.",
    "color": "#2a7f62",
-   "accent": "#f25f5c"
+   "accent": "#f25f5c",
+   "cover": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/285330/library_600x900.jpg"
   },
   {
    "id": "bananza",
@@ -423,7 +442,8 @@
    "desc": "Perfil experimental, sem exigência de overclock. Ainda sem medições de fps.",
    "need": "Render padrão de 1024x576.\nGere o jogo a partir do seu dump, no app do Ounce2NX para PC.",
    "color": "#6b5a7a",
-   "accent": "#f1b9a5"
+   "accent": "#f1b9a5",
+   "cover": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/686060/library_600x900.jpg"
   }
  ]
 }

@@ -52,7 +52,7 @@ std::vector<Port> loadCatalog(const std::string& path, std::vector<std::string>&
         p.id = str(v, "id"); p.title = str(v, "title"); p.rail = str(v, "rail"); p.kind = str(v, "kind");
         p.by = str(v, "by"); p.desc = str(v, "desc"); p.need = str(v, "need"); p.repo = str(v, "repo");
         p.tag = str(v, "tag"); p.asset = str(v, "asset"); p.name = str(v, "name"); p.dest = str(v, "dest");
-        p.rename = str(v, "rename"); p.nro = str(v, "nro"); p.color = str(v, "color"); p.accent = str(v, "accent");
+        p.rename = str(v, "rename"); p.nro = str(v, "nro"); p.color = str(v, "color"); p.accent = str(v, "accent"); p.cover = str(v, "cover");
         p.strip = (int)json_integer_value(json_object_get(v, "strip"));
         p.full = json_is_true(json_object_get(v, "full"));
         p.ready = json_is_true(json_object_get(v, "ready"));
@@ -77,7 +77,7 @@ struct Hash {
     }
     mbedtls_md_type_t type = MBEDTLS_MD_SHA256;
 };
-struct Sink { FILE* f = nullptr; std::string* s = nullptr; Hash* h = nullptr; long long got = 0, max = 0; };
+struct Sink { FILE* f = nullptr; std::string* s = nullptr; Hash* h = nullptr; long long got = 0, max = 0; bool progress = false; std::atomic<bool>* stop = &g_cancel; };
 static size_t onData(char* d, size_t a, size_t b, void* u) {
     Sink* k = (Sink*)u; size_t n = a * b;
     k->got += n;
@@ -87,8 +87,9 @@ static size_t onData(char* d, size_t a, size_t b, void* u) {
     return fwrite(d, 1, n, k->f);
 }
 static int onProgress(void* u, curl_off_t total, curl_off_t now, curl_off_t, curl_off_t) {
-    if (u && total > 0) g_progress = (int)(now * 1000 / total);
-    return g_cancel ? 1 : 0;
+    Sink* k = (Sink*)u;
+    if (k->progress && total > 0) g_progress = (int)(now * 1000 / total);
+    return *k->stop ? 1 : 0;
 }
 static std::string fetch(const std::string& url, Sink& k, bool progress) {
     CURL* c = curl_easy_init();
@@ -108,13 +109,14 @@ static std::string fetch(const std::string& url, Sink& k, bool progress) {
     curl_easy_setopt(c, CURLOPT_WRITEDATA, &k);
     curl_easy_setopt(c, CURLOPT_NOPROGRESS, 0L);
     curl_easy_setopt(c, CURLOPT_XFERINFOFUNCTION, onProgress);
-    curl_easy_setopt(c, CURLOPT_XFERINFODATA, progress ? &k : nullptr);
+    curl_easy_setopt(c, CURLOPT_XFERINFODATA, &k);
+    k.progress = progress;
     CURLcode r = curl_easy_perform(c);
     long code = 0; char* type = nullptr;
     curl_easy_getinfo(c, CURLINFO_RESPONSE_CODE, &code);
     curl_easy_getinfo(c, CURLINFO_CONTENT_TYPE, &type);
     std::string err;
-    if (g_cancel) err = "Cancelado.";
+    if (*k.stop) err = "Cancelado.";
     else if (code == 403 || code == 429) err = "O GitHub limitou os acessos. Tente de novo em até uma hora.";
     else if (r != CURLE_OK) err = std::string("Falha na conexão: ") + curl_easy_strerror(r);
     else if (code != 200) err = "O servidor respondeu com erro " + std::to_string(code) + ".";
@@ -305,10 +307,26 @@ std::string installPort(const Port& p, const Release& r, const Stage& stage) {
     return err;
 }
 std::string coverDir() { return ROOT + BASE + "/capas"; }
+std::string coverCache(const std::string& id) { return ROOT + BASE + "/cache/" + id + ".img"; }
+bool fetchCover(const Port& p, std::atomic<bool>& stop) {
+    std::string dst = coverCache(p.id), body;
+    if (p.cover.empty() || exists(dst) || !mkdirs(dst)) return false;
+    Sink k; k.s = &body; k.max = 4 << 20; k.stop = &stop;
+    if (!fetch(p.cover, k, false).empty()) return false;
+    bool png = body.compare(0, 4, "\x89PNG") == 0, jpg = body.compare(0, 3, "\xff\xd8\xff") == 0;
+    if (!png && !jpg) return false;
+    FILE* f = fopen((dst + ".part").c_str(), "wb");
+    if (!f) return false;
+    bool ok = fwrite(body.data(), 1, body.size(), f) == body.size();
+    if (fclose(f)) ok = false;
+    if (!ok) { remove((dst + ".part").c_str()); return false; }
+    return replaceFile(dst + ".part", dst).empty();
+}
 void prepareCoverDir(const std::vector<Port>& ports) {
     std::string path = coverDir() + "/LEIA-ME.txt";
     if (!mkdirs(path)) return;
-    std::string t = "Coloque aqui as suas capas, em PNG ou JPG, com o nome da lista abaixo.\r\n"
+    std::string t = "O Cais baixa as capas sozinho. Para trocar alguma, coloque aqui a sua imagem,\r\n"
+                    "em PNG ou JPG, com o nome da lista abaixo. A sua sempre tem prioridade.\r\n"
                     "Exemplo: soh.png troca a capa de Ocarina of Time.\r\n"
                     "Para trocar também a imagem grande do topo, use o nome com _fundo: soh_fundo.png\r\n"
                     "Capa: em pé, 3:4, de 360x480 ou maior. Fundo: deitado, 1280x720 ou maior.\r\n"

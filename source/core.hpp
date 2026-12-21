@@ -6,7 +6,7 @@
 #include <vector>
 
 struct Port {
-    std::string id, title, rail, kind, by, desc, need, repo, tag, asset, name, dest, rename, nro, color, accent;
+    std::string id, title, rail, kind, by, desc, need, repo, tag, asset, name, dest, rename, nro, color, accent, cover;
     int strip = 0;
     bool full = false, ready = false, oc = false;
 };
@@ -34,6 +34,8 @@ std::string installPort(const Port& p, const Release& r, const Stage& stage);  /
 std::string removePort(const Port& p);
 Installed readInstalled(const Port& p);
 std::string coverDir();                    // pasta das capas do usuário
+std::string coverCache(const std::string& id);  // capa baixada da internet
+bool fetchCover(const Port& p, std::atomic<bool>& stop);  // true = chegou uma capa nova
 void prepareCoverDir(const std::vector<Port>& ports);
 bool wildcard(const char* pat, const char* s);
 // Caminho relativo seguro para um item do zip; vazio = ignorar; false = pacote recusado.

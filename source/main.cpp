@@ -66,49 +66,97 @@ static void rbox(float x, float y, float w, float h, float r, SDL_Color c, int a
         box(x + d, y + h - 1 - i, w - 2 * d, 1, c, a);
     }
 }
-// Imagem do usuário em /config/cais/capas, cortada no centro e reduzida para w x h.
-static SDL_Texture* userArt(const std::string& name, int w, int h, bool shade) {
-    for (const char* ext : {".png", ".jpg", ".jpeg"}) {
-        std::string path = coverDir() + "/" + name + ext;
-        struct stat st;
-        if (stat(path.c_str(), &st) || st.st_size > (8 << 20)) continue;
-        SDL_Surface* raw = IMG_Load(path.c_str());
-        if (!raw) continue;
-        SDL_Surface* in = SDL_ConvertSurfaceFormat(raw, SDL_PIXELFORMAT_ARGB8888, 0);
-        SDL_FreeSurface(raw);
-        if (!in) continue;
-        SDL_Surface* out = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_ARGB8888);
-        SDL_Texture* t = nullptr;
-        if (out) {
-            SDL_Rect c{0, 0, in->w, in->h};
-            if ((long long)in->w * h > (long long)in->h * w) { c.w = std::max(1, (int)((long long)in->h * w / h)); c.x = (in->w - c.w) / 2; }
-            else { c.h = std::max(1, (int)((long long)in->w * h / w)); c.y = (in->h - c.h) / 2; }
-            SDL_FillRect(out, nullptr, SDL_MapRGB(out->format, BG.r, BG.g, BG.b));
-            // reduz pela metade até chegar perto do tamanho final, para não serrilhar
-            while (c.w > w * 2 && c.h > h * 2) {
-                SDL_Surface* half = SDL_CreateRGBSurfaceWithFormat(0, c.w / 2, c.h / 2, 32, SDL_PIXELFORMAT_ARGB8888);
-                if (!half) break;
-                SDL_SetSurfaceBlendMode(in, SDL_BLENDMODE_NONE);
-                SDL_SoftStretchLinear(in, &c, half, nullptr);
-                SDL_FreeSurface(in); in = half; c = {0, 0, in->w, in->h};
-            }
-            SDL_Surface* fit = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_ARGB8888);
-            if (fit) { SDL_SoftStretchLinear(in, &c, fit, nullptr); SDL_SetSurfaceBlendMode(fit, SDL_BLENDMODE_BLEND); SDL_BlitSurface(fit, nullptr, out, nullptr); SDL_FreeSurface(fit); }
-            if (shade) if (SDL_Surface* s = IMG_Load((RES + "/art/_sombra.png").c_str())) { SDL_BlitSurface(s, nullptr, out, nullptr); SDL_FreeSurface(s); }
-            t = SDL_CreateTextureFromSurface(ren, out);
-            SDL_FreeSurface(out);
-        }
-        SDL_FreeSurface(in);
-        if (t) return t;
-    }
+// ---------------------------------------------------------------- capas
+static SDL_Surface* blank(int w, int h) { return SDL_CreateRGBSurfaceWithFormat(0, std::max(1, w), std::max(1, h), 32, SDL_PIXELFORMAT_ARGB8888); }
+static SDL_Surface* openImage(const std::string& path) {
+    struct stat st;
+    if (stat(path.c_str(), &st) || st.st_size > (8 << 20)) return nullptr;
+    SDL_Surface* raw = IMG_Load(path.c_str());
+    if (!raw) return nullptr;
+    SDL_Surface* s = SDL_ConvertSurfaceFormat(raw, SDL_PIXELFORMAT_ARGB8888, 0);
+    SDL_FreeSurface(raw);
+    return s;
+}
+static SDL_Surface* userImage(const std::string& name) {
+    for (const char* ext : {".png", ".jpg", ".jpeg"}) if (SDL_Surface* s = openImage(coverDir() + "/" + name + ext)) return s;
     return nullptr;
+}
+static SDL_Surface* realCover(const std::string& id) {  // a do usuário vem antes da baixada
+    SDL_Surface* s = userImage(id);
+    return s ? s : openImage(coverCache(id));
+}
+// Recorte c de in, no tamanho w x h. Reduz pela metade até chegar perto, para não serrilhar.
+static SDL_Surface* resized(SDL_Surface* in, SDL_Rect c, int w, int h) {
+    SDL_Surface* own = nullptr;
+    while (c.w > w * 2 && c.h > h * 2) {
+        SDL_Surface* half = blank(c.w / 2, c.h / 2);
+        if (!half) break;
+        SDL_SoftStretchLinear(in, &c, half, nullptr);
+        if (own) SDL_FreeSurface(own);
+        own = in = half; c = {0, 0, in->w, in->h};
+    }
+    SDL_Surface* out = blank(w, h);
+    if (out) SDL_SoftStretchLinear(in, &c, out, nullptr);
+    if (own) SDL_FreeSurface(own);
+    return out;
+}
+static SDL_Rect centerCrop(SDL_Surface* in, int w, int h) {
+    SDL_Rect c{0, 0, in->w, in->h};
+    if ((long long)in->w * h > (long long)in->h * w) { c.w = std::max(1, (int)((long long)in->h * w / h)); c.x = (in->w - c.w) / 2; }
+    else { c.h = std::max(1, (int)((long long)in->w * h / w)); c.y = (in->h - c.h) / 2; }
+    return c;
+}
+static void over(SDL_Surface* s, SDL_Surface* dst, int x, int y) {
+    if (!s) return;
+    SDL_Rect r{x, y, 0, 0};
+    SDL_SetSurfaceBlendMode(s, SDL_BLENDMODE_BLEND); SDL_BlitSurface(s, nullptr, dst, &r); SDL_FreeSurface(s);
+}
+static SDL_Surface* blurred(SDL_Surface* in, int w, int h, int dark) {  // fundo desfocado com as cores da capa
+    SDL_Surface* out = blank(w, h);
+    if (!out) return nullptr;
+    SDL_FillRect(out, nullptr, SDL_MapRGB(out->format, BG.r, BG.g, BG.b));
+    SDL_Surface* tiny = resized(in, centerCrop(in, w, h), std::max(4, w / 90), std::max(4, h / 90));
+    if (tiny) { over(resized(tiny, {0, 0, tiny->w, tiny->h}, w, h), out, 0, 0); SDL_FreeSurface(tiny); }
+    if (SDL_Surface* veil = blank(w, h)) { SDL_FillRect(veil, nullptr, SDL_MapRGBA(veil->format, BG.r, BG.g, BG.b, dark)); over(veil, out, 0, 0); }
+    return out;
+}
+static SDL_Surface* coverTile(SDL_Surface* in) {
+    const int w = 360, h = 480;
+    SDL_Surface* out = blurred(in, w, h, 90);
+    if (!out) return nullptr;
+    if (in->w * 4 > in->h * 3 * 1.15f) {  // caixa deitada ou quadrada: aparece inteira
+        int fh = std::max(1, (int)((long long)in->h * w / in->w));
+        over(resized(in, {0, 0, in->w, in->h}, w, fh), out, 0, (h - fh) / 2);
+    } else over(resized(in, centerCrop(in, w, h), w, h), out, 0, 0);
+    return out;
+}
+static SDL_Surface* backdrop(const std::string& id) {
+    SDL_Surface* out = nullptr;
+    if (SDL_Surface* u = userImage(id + "_fundo")) {
+        if ((out = blank(1280, 720))) { SDL_FillRect(out, nullptr, SDL_MapRGB(out->format, BG.r, BG.g, BG.b)); over(resized(u, centerCrop(u, 1280, 720), 1280, 720), out, 0, 0); }
+        SDL_FreeSurface(u);
+    } else if (SDL_Surface* c = realCover(id)) { out = blurred(c, 1280, 720, 40); SDL_FreeSurface(c); }
+    if (out) over(IMG_Load((RES + "/art/_sombra.png").c_str()), out, 0, 0);
+    return out;
+}
+static SDL_Surface* boxArt(const std::string& id) {  // capa inteira para o topo; sem ela, um ponto vazio
+    SDL_Surface* c = realCover(id);
+    if (!c) return blank(1, 1);
+    float k = std::min(430.f / c->w, 300.f / c->h);
+    SDL_Surface* out = resized(c, {0, 0, c->w, c->h}, std::max(2, (int)(c->w * k)), std::max(2, (int)(c->h * k)));
+    SDL_FreeSurface(c);
+    return out;
 }
 static Tex& pic(const std::string& file) {
     Tex& t = pics[file];
     t.used = SDL_GetTicks();
     if (!t.t) {
-        size_t bg = file.find("_bg.");
-        t.t = bg != std::string::npos ? userArt(file.substr(0, bg) + "_fundo", 1280, 720, true) : userArt(file.substr(0, file.rfind('.')), 360, 480, false);
+        size_t bg = file.find("_bg."), art = file.find("_art");
+        SDL_Surface* s = nullptr;
+        if (art != std::string::npos) s = boxArt(file.substr(0, art));
+        else if (bg != std::string::npos) s = backdrop(file.substr(0, bg));
+        else if (SDL_Surface* c = realCover(file.substr(0, file.rfind('.')))) { s = coverTile(c); SDL_FreeSurface(c); }
+        if (s) { t.t = SDL_CreateTextureFromSurface(ren, s); SDL_FreeSurface(s); }
         if (!t.t) t.t = IMG_LoadTexture(ren, (RES + "/art/" + file).c_str());
         if (t.t) SDL_QueryTexture(t.t, nullptr, nullptr, &t.w, &t.h);
         else { t.t = SDL_CreateTexture(ren, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_STATIC, 1, 1); Uint32 p = 0x3a2c28ff; SDL_UpdateTexture(t.t, nullptr, &p, 4); }
@@ -164,6 +212,26 @@ static void finish(const std::string& err, const std::string& good) {
     if (!quitting) g_cancel = false;  // senão as próximas consultas também sairiam canceladas
     SDL_UnlockMutex(mtx);
     changed = true; busy = false;
+}
+// As capas têm uma thread só delas, para não atrasar instalações.
+static std::atomic<bool> coverStop{false}, coverBusy{false};
+static std::vector<std::string> coverNew;  // protegido por mtx
+static SDL_Thread* coverThread = nullptr;
+static std::vector<Port> coverQueue;
+static int coverWorker(void*) {
+    for (auto& p : coverQueue) {
+        if (coverStop) break;
+        if (fetchCover(p, coverStop)) { SDL_LockMutex(mtx); coverNew.push_back(p.id); SDL_UnlockMutex(mtx); }
+    }
+    coverBusy = false;
+    return 0;
+}
+static void startCovers(const std::vector<Port>& all) {
+    if (coverBusy) return;
+    if (coverThread) SDL_WaitThread(coverThread, nullptr);
+    coverQueue = all; coverBusy = true;
+    coverThread = SDL_CreateThreadWithStackSize(coverWorker, "capas", 512 * 1024, nullptr);
+    if (!coverThread) coverBusy = false;
 }
 static void keepAwake(bool on) {
 #ifdef __SWITCH__
@@ -273,8 +341,8 @@ static void press(int k) {
     if (k & X) search();
     if (k & Y) {
         for (auto& i : pics) SDL_DestroyTexture(i.second.t);
-        pics.clear(); prepareCoverDir(ports);
-        SDL_LockMutex(mtx); resultText = "Capas recarregadas de /config/cais/capas"; resultOk = true; SDL_UnlockMutex(mtx);
+        pics.clear(); prepareCoverDir(ports); startCovers(ports);
+        SDL_LockMutex(mtx); resultText = "Capas recarregadas"; resultOk = true; SDL_UnlockMutex(mtx);
     }
     if ((k & B) && !query.empty()) { query.clear(); rebuild(); }
     if (k & A) openDetail();
@@ -313,9 +381,11 @@ static void background(const Port& p) {
 static void drawHome() {
     const Port& p = cur(); Rail& r = rails[rail];
     background(p);
+    Tex& art = pic(p.id + "_art");
+    if (art.w > 1) { float ax = 1216 - art.w, ay = 34 + (300 - art.h) / 2.f; box(ax + 8, ay + 10, art.w, art.h, {0, 0, 0, 255}, 90); image(p.id + "_art", ax, ay, art.w, art.h, bgFade); }
     put("Cais", 64, 26, 30, INK, true);
     int y = 92;
-    y += put(p.title, 64, y, 54, INK, true, 760) + 2;
+    y += put(p.title, 64, y, 54, INK, true, art.w > 1 ? 1100 - art.w : 760) + 2;
     put(p.by, 64, y, 22, DIM); y += 38;
     badges(p, 64, y); y += 42;
     if (y < 280) put(p.desc, 64, y, 22, INK, false, 640);
@@ -405,6 +475,8 @@ static void drawDetail() {
 static void frame() {
     if (changed.exchange(false)) { std::string id = cur().id; keepAwake(false); rebuild();
         if (cur().id != id) for (size_t i = 0; i < rails.size(); i++) for (size_t j = 0; j < rails[i].items.size(); j++) if (ports[rails[i].items[j]].id == id) { rail = (int)i; rails[i].sel = (int)j; } }
+    SDL_LockMutex(mtx); std::vector<std::string> fresh; fresh.swap(coverNew); SDL_UnlockMutex(mtx);
+    for (auto& id : fresh) for (const char* k : {".png", "_bg.jpg", "_art"}) { auto i = pics.find(id + k); if (i != pics.end()) { SDL_DestroyTexture(i->second.t); pics.erase(i); } }
     hits.clear();
     SDL_SetRenderDrawColor(ren, BG.r, BG.g, BG.b, 255); SDL_RenderClear(ren);
     if (ports.empty()) put("Não foi possível abrir o catálogo. Reinstale o Cais.", 64, 320, 28, INK, true);
@@ -439,7 +511,7 @@ int main(int, char**) {
     mtx = SDL_CreateMutex(); cond = SDL_CreateCond();
     SDL_Thread* th = SDL_CreateThreadWithStackSize(worker, "worker", 512 * 1024, nullptr);
     ports = loadCatalog(RES + "/catalog.json", railNames);
-    if (!ports.empty()) { rebuild(); prepareCoverDir(ports); }
+    if (!ports.empty()) { rebuild(); prepareCoverDir(ports); startCovers(ports); }
 #ifdef __SWITCH__
     while (appletMainLoop() && running) {
         padUpdate(&pad);
@@ -466,6 +538,7 @@ int main(int, char**) {
         if (keys.count(c)) press(keys[c]);
         else if (c.rfind("wait:", 0) == 0) SDL_Delay(atoi(c.c_str() + 5));
         else if (c == "idle") { Uint32 t = SDL_GetTicks(); while ((busy || !release(cur().id).done) && SDL_GetTicks() - t < 120000) SDL_Delay(50); }
+        else if (c == "capas") { Uint32 t = SDL_GetTicks(); while (coverBusy && SDL_GetTicks() - t < 60000) SDL_Delay(50); }
         else if (c.rfind("tap:", 0) == 0) { int x, y; if (sscanf(c.c_str(), "tap:%d:%d", &x, &y) == 2) tap(x, y); }
         else if (c.rfind("shot:", 0) == 0) {
             spin(40);
@@ -478,7 +551,9 @@ int main(int, char**) {
     if (!launch.empty()) printf("abrir %s\n", launch.c_str());
 #endif
     SDL_LockMutex(mtx); quitting = true; g_cancel = true; SDL_CondSignal(cond); SDL_UnlockMutex(mtx);
+    coverStop = true;
     SDL_WaitThread(th, nullptr);
+    if (coverThread) SDL_WaitThread(coverThread, nullptr);
     keepAwake(false);
     for (auto& i : texts) SDL_DestroyTexture(i.second.t);
     for (auto& i : pics) SDL_DestroyTexture(i.second.t);
