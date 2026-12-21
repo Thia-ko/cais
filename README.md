@@ -7,10 +7,10 @@ Catálogo de ports para Nintendo Switch com Atmosphère. Baixa cada port do repo
 - Testes: `tools/core-test.sh` e `tools/ui-test.sh`, dentro do contêiner de `docker/Dockerfile`.
 
 ## Menu
-Os jogos ficam separados pelo console em que saíram: esquerda e direita trocam de console, cima e baixo trocam de jogo. Os sons são sintetizados pelo próprio app; aperte **−** para ligar ou desligar.
+Os jogos ficam separados pelo console em que saíram: esquerda e direita trocam de console, cima e baixo trocam de jogo. Os sons são sintetizados pelo próprio app; aperte **−** para ligar ou desligar. **X** abre as opções, com o desempenho e o preparo do jogo escolhido.
 
 ## Ver no computador
-`docker build -t cais-win -f docker/windows.Dockerfile docker` e depois `./run.sh win` geram `build/Cais-Windows/Cais.exe`. Teclas: setas, Enter, Esc, F (buscar), F5 (capas), M (som) e F11 (tela cheia). Os downloads vão para a pasta `cartao-sd`, ao lado do programa.
+`docker build -t cais-win -f docker/windows.Dockerfile docker` e depois `./run.sh win` geram `build/Cais-Windows/Cais.exe`. Teclas: setas, Enter, Esc, O (opções), F (buscar), F5 (capas), M (som) e F11 (tela cheia). Os downloads vão para a pasta `cartao-sd`, ao lado do programa.
 
 ## Capas
 O Cais baixa as capas para `/config/cais/cache` na primeira abertura, a partir do [libretro-thumbnails](https://github.com/libretro-thumbnails), da Steam, da Wikipédia, dos projetos dos jogos e da Homebrew App Store. Este repositório guarda só os endereços; as imagens pertencem aos seus donos. Sem capa disponível, aparece um desenho original.

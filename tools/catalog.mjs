@@ -20,7 +20,6 @@ export const ports = [
  h("srb2","Sonic Robo Blast 2","Sonic","sonicroboblast2","/switch/srb2switch22/srb2switch22.nro",{by:"Craftyawesome",ready:true,desc:"Jogo de fãs completo em 3D, feito sobre o motor de Doom.",need:"Nada. É só instalar e jogar.",c:["#2356c7","#5fd0a5"],art:"hills"}),
  h("srb2k","SRB2Kart","Sonic","SRB2Kart","/switch/kartswitch/kartswitch.nro",{by:"Craftyawesome",ready:true,desc:"Corrida de kart com jogo online e muitas pistas. A abertura demora um pouco.",need:"Nada. É só instalar e jogar.",c:["#d1495b","#ffd166"],art:"flag"}),
  h("smw","Super Mario War","Livres","supermariowar-nx","/switch/smw/smw.nro",{by:"retronx-team",ready:true,desc:"Quem pisa mais vence. Ótimo para jogar com amigos no mesmo console.",need:"Nada. É só instalar e jogar.",c:["#e4572e","#76c7c0"],art:"blocks"}),
- h("nzp","Nazi Zombies: Portable","Livres","NaziZombiesPortable","/switch/nzportable/nzportable.nro",{by:"NZ:P Team",ready:true,desc:"Hordas de zumbis em um remake feito sobre o motor de Quake.",need:"Nada. É só instalar e jogar.",c:["#3b2a24","#b7392b"],art:"hand"}),
  h("nxe","Cave Story","Livres","nxengine","/switch/nxengine-evo/NXEngine-Evo-v2.6.5-Switch.nro",{by:"NXEngine-evo",ready:true,desc:"O clássico gratuito de 2004 em um motor aberto.",need:"Nada. É só instalar e jogar.",c:["#46305c","#69c3b4"],art:"cave"}),
  h("ottd","OpenTTD","Livres","OpenTTD","/switch/openttd/openttd.nro",{by:"rsn8887",ready:true,desc:"Construa uma empresa de transportes com trens, estradas e aviões.",need:"Nada para começar.",c:["#356a55","#f0b84b"],art:"train"}),
  h("2048","2048","Livres","2048","/switch/2048.nro",{by:"TooTallNate",ready:true,desc:"Junte os blocos até chegar a 2048. Pequeno e viciante.",need:"Nada. É só instalar e jogar.",c:["#d98236","#fbe3b5"],art:"tiles"}),
@@ -45,11 +44,30 @@ const consoles=[
  ["PlayStation 2|ps2|2000|#24408a",["gtasa"]],
  ["Xbox 360|x360|2005|#4a7a2a",["unleashed"]],
  ["PC|pc||#2f5a66",["hl2","fh2","orct2","nxe","ottd","2048"]],
- ["Feitos por fãs|fas||#8a4a2a",["srb2","srb2k","smw","nzp"]],
+ ["Feitos por fãs|fas||#8a4a2a",["srb2","srb2k","smw"]],
 ];
 for(const p of ports){const c=consoles.filter(c=>c[1].includes(p.id));if(c.length!==1)throw Error("console de "+p.id);p.series=p.rail;p.rail=c[0][0].split("|")[0]}
 const order=consoles.flatMap(c=>c[1]);
 ports.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
+// Textos curtos: a tela do jogo diz o que ele é, e os números ficam na aba Desempenho (rótulo|valor)
+const texts={
+ ghost:"O castelo e seus quadros em tela larga.",dusk:"Link, Midna e o reino do crepúsculo.",
+ unleashed:"Dia de velocidade, noite de lobisomem.",hl2:"Gordon Freeman chega a City 17.",gtasa:"CJ volta para Los Santos.",
+ srb2k:"Corrida de kart com jogo online e muitas pistas.",
+ bananza:"DK e Pauline quebram tudo rumo ao centro do planeta.",pokopia:"Construa uma vila junto com os Pokémon.",
+ mtf:"Tênis do Mario com raquetes especiais.",ff:"Corrida futurista em altíssima velocidade.",mew:"Crie gatos estranhos e leve-os para a batalha.",
+};
+const s2perf=(fps,render,oc="Não precisa")=>["Quadros|"+fps,"Overclock|"+oc,"Render|"+render];
+const perf={
+ bananza:["Quadros|20 a 30 fps no OLED, só na bateria","Overclock|Necessário","sys-clk|CPU 1581, GPU 614, RAM 1600","Render|768x432","Ajustes|Sombras Off, Level of detail Lower","Se cair muito|Level of detail Lowest e render 640x360"],
+ pokopia:s2perf("30 fps, com quedas em áreas cheias","960x540"),mtf:s2perf("30 fps","960x540"),
+ ff:s2perf("Ainda sem medições","960x540"),mew:s2perf("Ainda sem medições","1024x576"),
+ dusk:["Quadros|30 fps constantes, segundo o autor","Resolução|720p no portátil"],
+ unleashed:["Peso|Alto","Overclock|Moderado ajuda"],
+};
+const ounce="Gere o jogo a partir do seu dump, no app do Ounce2NX para PC. O Cais não baixa este jogo.";
+for(const p of ports){if(texts[p.id])p.desc=texts[p.id];if(perf[p.id])p.perf=perf[p.id].join("\n");if(p.kind==="guide")p.need=ounce;if(p.ready)p.need=""}
+for(const id of [...Object.keys(texts),...Object.keys(perf)])if(!ports.some(p=>p.id===id))throw Error("texto sem port: "+id);
 // Ícones próprios, em uma cor só, caixa de 160x160
 const ic=(b,h="")=>`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="160"><rect width="160" height="160" fill="#fff"/><g fill="#000">${h}</g></mask><g fill="#fff" mask="url(#m)">${b}</g></svg>`;
 const ci=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`,re=(x,y,w,h,q=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}"/>`,pa=d=>`<path d="${d}"/>`;
@@ -82,7 +100,7 @@ const covers={
  s3air:lr("Sega_-_Mega_Drive_-_Genesis","Sonic The Hedgehog 3 (USA)"),fh2:lr("DOS","Heroes of Might and Magic II (Deluxe Edition)"),
  hl2:st(220),gtasa:st(12120),orct2:st(285330),ottd:st(1536610),mew:st(686060),srb2:hb("sonicroboblast2"),srb2k:hb("SRB2Kart"),
  bananza:wk("en/0/01/Donkey_Kong_Bananza_updated_box_art.png"),pokopia:wk("en/6/6a/Pok%C3%A9mon_Pokopia_box_art.png"),mtf:wk("en/thumb/1/1a/MarioTennisFever.webp/330px-MarioTennisFever.webp.png"),ff:wk("en/0/03/FAST_Fusion.jpg"),
- nxe:wk("en/8/83/Cave_Story_title_screen.png"),nzp:hb("NaziZombiesPortable"),smw:gh("mmatyas/supermariowar/HEAD/docs/gfx/docs/splash.png"),"2048":gh("gabrielecirulli/2048/HEAD/meta/apple-touch-startup-image-640x920.png"),
+ nxe:wk("en/8/83/Cave_Story_title_screen.png"),smw:gh("mmatyas/supermariowar/HEAD/docs/gfx/docs/splash.png"),"2048":gh("gabrielecirulli/2048/HEAD/meta/apple-touch-startup-image-640x920.png"),
 };
 for(const p of ports)if(!covers[p.id])throw Error("port sem capa: "+p.id);
 for(const id in covers)if(!ports.some(p=>p.id===id))throw Error("capa sem port: "+id);

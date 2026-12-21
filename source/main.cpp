@@ -147,7 +147,7 @@ static SDL_Surface* backdrop(const std::string& id) {
 static SDL_Surface* boxArt(const std::string& id) {  // capa inteira para o topo; sem ela, um ponto vazio
     SDL_Surface* c = realCover(id);
     if (!c) return blank(1, 1);
-    float k = std::min({400.f / c->w, 280.f / c->h, 1.6f});
+    float k = std::min({440.f / c->w, 330.f / c->h, 1.7f});
     SDL_Surface* out = resized(c, {0, 0, c->w, c->h}, std::max(2, (int)(c->w * k)), std::max(2, (int)(c->h * k)));
     SDL_FreeSurface(c);
     return out;
@@ -275,6 +275,8 @@ static std::vector<Rail> rails;
 static int rail = 0, button = 0; static bool detail = false, confirm = false, running = true;
 static float railPos = -1, artFade = 0; static std::string artNow, query, launch;
 static Uint32 artAt = 0, introAt = 0; static bool intro = false, typing = false, keyboard = false;
+enum { NONE, OPTIONS, PERF, PREP };  // painel lateral
+static int panel = NONE, panelFrom = NONE, panelSel = 0; static float panelIn = 0;
 struct Hit { SDL_Rect r; std::function<void()> f; };
 static std::vector<Hit> hits;
 
@@ -301,19 +303,36 @@ static void rebuild() {
     rail = found >= 0 ? found : first;
 }
 static const Port& cur() { return ports[rails[rail].items[rails[rail].sel]]; }
-struct Btn { std::string label; int act; };  // 1 abrir 2 instalar 3 remover 4 tentar de novo
-static std::vector<Btn> buttons(const Port& p, const Release& r) {
+struct Btn { std::string label; int act; };  // 0 espera 1 abrir 2 instalar 3 remover 4 tentar de novo 5 desempenho 6 preparar 7 buscar 8 capas 9 som
+static std::vector<Btn> infoButtons(const Port& p) {
     std::vector<Btn> b;
-    if (p.kind == "guide" || busy) return b;
-    Installed& in = installed[p.id];
-    if (in.present && !in.partial) b.push_back({"Abrir", 1});
-    if (r.done && r.error.empty()) {
-        if (!in.present || in.partial) b.push_back({in.partial ? "Instalar de novo" : "Instalar", 2});
-        else if (!in.tracked || in.version != r.version) b.push_back({in.tracked ? "Atualizar" : "Reinstalar pelo Cais", 2});
-    } else if (r.done) b.push_back({"Tentar de novo", 4});
-    if (in.tracked) b.push_back({"Remover", 3});
+    if (!p.perf.empty()) b.push_back({"Desempenho", 5});
+    if (!p.need.empty()) b.push_back({"Como preparar", 6});
     return b;
 }
+static std::vector<Btn> buttons(const Port& p, const Release& r) {
+    std::vector<Btn> b;
+    if (busy) return b;
+    if (p.kind != "guide") {
+        Installed& in = installed[p.id]; bool has = in.present && !in.partial;
+        if (has) b.push_back({"Abrir", 1});
+        if (!r.done) b.push_back({"Consultando a versão", 0});  // guarda o lugar, para a lista não pular
+        else if (!r.error.empty()) b.push_back({"Tentar de novo", 4});
+        else if (!has) b.push_back({in.partial ? "Instalar de novo" : "Instalar", 2});
+        else if (!in.tracked || in.version != r.version) b.push_back({in.tracked ? "Atualizar" : "Reinstalar pelo Cais", 2});
+        if (in.tracked) b.push_back({"Remover", 3});
+    }
+    for (auto& i : infoButtons(p)) b.push_back(i);
+    return b;
+}
+static std::vector<Btn> options() {
+    auto b = infoButtons(cur());
+    b.push_back({query.empty() ? "Buscar jogo" : "Nova busca", 7}); b.push_back({"Recarregar capas", 8});
+    b.push_back({soundMuted() ? "Som: desligado" : "Som: ligado", 9});
+    return b;
+}
+static void search(); static void toggleSound(); static void reloadCovers();
+static void openPanel(int which) { panelFrom = panel; panel = which; if (which == OPTIONS) panelSel = 0; if (panelFrom == NONE) panelIn = 0; }
 static void act(int a) {
     const Port p = cur();
 #ifdef __SWITCH__
@@ -324,6 +343,11 @@ static void act(int a) {
     if (a == 2) startInstall(p, release(p.id));
     if (a == 3) confirm = true;
     if (a == 4) lookup(p);
+    if (a == 5) openPanel(PERF);
+    if (a == 6) openPanel(PREP);
+    if (a == 7) { panel = NONE; search(); }
+    if (a == 8) { panel = NONE; reloadCovers(); }
+    if (a == 9) toggleSound();
 }
 static void openDetail() { detail = true; button = 0; SDL_LockMutex(mtx); resultText.clear(); SDL_UnlockMutex(mtx); lookup(cur()); }
 static void runSearch() {
@@ -352,7 +376,11 @@ static void toggleSound() {
     soundMute(!soundMuted());
     std::string f = ROOT + "/config/cais/mudo";
     if (soundMuted()) { if (FILE* h = fopen(f.c_str(), "wb")) fclose(h); } else { remove(f.c_str()); soundPlay(SND_OK); }
-    SDL_LockMutex(mtx); resultText = soundMuted() ? "Sons desligados" : "Sons ligados"; resultOk = true; SDL_UnlockMutex(mtx);
+}
+static void reloadCovers() {
+    for (auto& i : pics) SDL_DestroyTexture(i.second.t);
+    pics.clear(); prepareCoverDir(ports); startCovers(ports); soundPlay(SND_OK);
+    SDL_LockMutex(mtx); resultText = "Capas recarregadas"; resultOk = true; SDL_UnlockMutex(mtx);
 }
 static void press(int k) {
     if (intro) { intro = false; return; }
@@ -361,12 +389,22 @@ static void press(int k) {
         else if (k & B) { confirm = false; soundPlay(SND_BACK); }
         return;
     }
+    if (panel == OPTIONS) {
+        auto b = options(); int was = panelSel, n = (int)b.size();
+        if (k & UP) panelSel = std::max(0, panelSel - 1);
+        if (k & DOWN) panelSel = std::min(n - 1, panelSel + 1);
+        if (panelSel != was) soundPlay(SND_MOVE);
+        if (k & A) { if (b[panelSel].act != 9 && b[panelSel].act != 8) soundPlay(SND_OK); act(b[panelSel].act); }
+        else if (k & (B | X)) { panel = NONE; soundPlay(SND_BACK); }
+        return;
+    }
+    if (panel) { if (k & (A | B)) { panel = panelFrom; panelFrom = NONE; soundPlay(SND_BACK); } return; }
     if (detail) {
         auto b = buttons(cur(), release(cur().id)); int was = button;
-        if (k & LEFT) button = std::max(0, button - 1);
-        if (k & RIGHT) button = std::min(std::max(0, (int)b.size() - 1), button + 1);
+        if (k & (LEFT | UP)) button = std::max(0, button - 1);
+        if (k & (RIGHT | DOWN)) button = std::min(std::max(0, (int)b.size() - 1), button + 1);
         if (button != was) soundPlay(SND_MOVE);
-        if ((k & A) && button < (int)b.size()) { soundPlay(SND_OK); act(b[button].act); }
+        if ((k & A) && button < (int)b.size() && b[button].act) { soundPlay(SND_OK); act(b[button].act); }
         else if (k & B) { soundPlay(SND_BACK); if (busy) g_cancel = true; else { detail = false; SDL_LockMutex(mtx); resultText.clear(); SDL_UnlockMutex(mtx); } }
         return;
     }
@@ -377,13 +415,9 @@ static void press(int k) {
     if ((k & (LEFT | L)) && rail > 0) rail--;
     else if ((k & (RIGHT | R)) && rail + 1 < (int)rails.size()) rail++;
     if (rail != wasRail) soundPlay(SND_CONSOLE); else if (r.sel != wasSel) soundPlay(SND_MOVE);
-    if (k & X) { search(); return; }
+    if (k & X) { soundPlay(SND_OK); openPanel(OPTIONS); return; }
     if (k & MINUS) toggleSound();
-    if (k & Y) {
-        for (auto& i : pics) SDL_DestroyTexture(i.second.t);
-        pics.clear(); prepareCoverDir(ports); startCovers(ports); soundPlay(SND_OK);
-        SDL_LockMutex(mtx); resultText = "Capas recarregadas"; resultOk = true; SDL_UnlockMutex(mtx);
-    }
+    if (k & Y) reloadCovers();
     if ((k & B) && !query.empty()) { query.clear(); rebuild(); railPos = -1; soundPlay(SND_BACK); return; }
     if (k & A) { soundPlay(SND_OK); openDetail(); }
     if (k & PLUS) running = false;
@@ -434,13 +468,9 @@ static void badges(const Port& p, int x, int y) {
     Installed& in = installed[p.id];
     if (in.partial) x += badge("Instalação incompleta", x, y, HOT, BG);
     else if (in.present) x += badge("Instalado", x, y, OKC, BG);
-    if (p.ready) x += badge("Pronto para jogar", x, y, INK, BG);
-    else if (p.kind != "guide") x += badge("Precisa do seu jogo", x, y, {0, 0, 0, 110}, INK);
-    if (p.kind == "guide") x += badge("Guia", x, y, INK, BG);
-    if (p.oc) badge("Exige overclock", x, y, HOT, BG);
 }
 static int hint(std::string k, const std::string& s, int right) {
-    if (keyboard) { static const std::map<std::string, std::string> pc{{"A", "Enter"}, {"B", "Esc"}, {"X", "F"}, {"Y", "F5"}, {"−", "M"}}; auto i = pc.find(k); if (i != pc.end()) k = i->second; }
+    if (keyboard) { static const std::map<std::string, std::string> pc{{"A", "Enter"}, {"B", "Esc"}, {"X", "O"}}; auto i = pc.find(k); if (i != pc.end()) k = i->second; }
     int w = width(s, 20, false); right -= w; put(s, right, 677, 20, INK);
     int kw = std::max(28, width(k, 18, true) + 18); right -= kw + 8;
     rbox(right, 675, kw, 28, 13, INK); put(k, right + kw / 2, 678, 18, BG, true, 0, 1);
@@ -469,9 +499,8 @@ static void drawHome() {
     // capa e descrição do jogo escolhido
     float room = 760;
     if (artFade > 0) {
-        Tex& art = pic(p.id + "_art"); float ax = 1216 - art.w, ay = 300 + (280 - art.h) / 2.f, slide = (1 - artFade) * 24;
+        Tex& art = pic(p.id + "_art"); float ax = 1216 - art.w, ay = 296 + (330 - art.h) / 2.f, slide = (1 - artFade) * 24;
         if (art.w > 1) { box(ax + 8 + slide, ay + 10, art.w, art.h, {0, 0, 0, 255}, (int)(90 * artFade)); image(p.id + "_art", ax + slide, ay, art.w, art.h, artFade); room = ax - 396; }
-        soft(p.desc, 786, 588, 20, INK, false, 430, 0, artFade);
     }
     // jogos: o escolhido fica logo abaixo do console; os anteriores passam para cima dele
     for (size_t i = 0; i < r.items.size(); i++) {
@@ -495,9 +524,8 @@ static void drawHome() {
     }
     SDL_LockMutex(mtx); std::string msg = resultText; SDL_UnlockMutex(mtx);
     if (!msg.empty() && !typing) soft(msg, 48, 677, 20, resultOk ? OKC : HOT);
-    int e = hint("A", "Abrir", 1232); e = hint("X", "Buscar", e); e = hint("Y", "Capas", e);
+    int e = hint("A", "Ver jogo", 1232); e = hint("X", "Opções", e);
     if (!query.empty() && !typing) e = hint("B", "Limpar busca", e);
-    e = hint("−", soundMuted() ? "Ligar som" : "Som", e);
     if (!keyboard) hint("+", "Sair", e);
     if (typing) {
         box(0, 0, 1280, 720, BG, 170); rbox(340, 280, 600, 130, 14, INK);
@@ -516,46 +544,42 @@ static std::string mb(long long b) { char t[32]; snprintf(t, 32, b < 10000000 ? 
 static void drawDetail() {
     const Port p = cur(); Release r = release(p.id); Installed& in = installed[p.id];
     scene(p, rails[rail]);
-    box(0, 0, 1280, 720, BG, 120);
-    image(p.id + ".png", 64, 96, 330, 440);
-    int x = 438, y = 88;
-    y += put(p.title, x, y, 44, INK, true, 778) + 4;
+    box(0, 0, 1280, 720, BG, 110);
+    box(74, 114, 330, 440, {0, 0, 0, 255}, 90); image(p.id + ".png", 64, 104, 330, 440);
+    int x = 456, y = 98;
+    y += soft(p.title, x, y, 44, INK, true, 760) + 2;
     std::string line = p.by;
-    if (p.kind != "guide") line += !r.done ? "  ·  Consultando a versão" : r.error.empty() ? "  ·  " + r.version + "  ·  " + mb(r.size) : "";
-    put(line, x, y, 22, DIM, false, 778); y += 38;
-    badges(p, x, y); y += 46;
-    y += put(p.desc, x, y, 23, INK, false, 760) + 20;
-    put(p.kind == "guide" ? "Como configurar" : "Do que você precisa", x, y, 24, INK, true); y += 34;
-    y += put(p.need, x, y, 21, INK, false, 760) + 10;
-    if (p.full) y += put("Abra o Homebrew Menu segurando R ao iniciar um jogo. Pelo Álbum falta memória para este port.", x, y, 21, DIM, false, 760) + 10;
-    if (p.kind == "guide") put("O Cais não baixa este jogo.", x, y, 21, DIM, false, 760);
+    if (p.kind == "guide") line += "  ·  Guia";
+    else if (r.done && r.error.empty()) line += "  ·  " + r.version + "  ·  " + mb(r.size);
+    soft(line, x, y, 21, DIM, false, 760); y += 44;
+    y += soft(p.desc, x, y, 24, INK, false, 700) + 8;
+    if (p.kind != "guide" && !p.ready) soft("Precisa dos arquivos do seu jogo.", x, y, 20, DIM);
+    y = std::max(y + 48, 312);
     SDL_LockMutex(mtx); std::string stage = stageText, msg = resultText; bool good = resultOk; SDL_UnlockMutex(mtx);
-    int e = 1216;
+    int e = 1232;
     if (busy) {
         int v = g_progress;
-        put(g_cancel ? "Cancelando" : stage, x, 556, 24, INK, true);
-        put(std::to_string(v / 10) + "%", 1216, 556, 24, INK, true, 0, 2);
-        rbox(x, 594, 778, 16, 8, INK, 50);
-        if (v > 20) rbox(x, 594, 778.f * v / 1000, 16, 8, INK);
+        soft(g_cancel ? "Cancelando" : stage, x, y, 24, INK, true);
+        soft(std::to_string(v / 10) + "%", 1216, y, 24, INK, true, 0, 2);
+        rbox(x, y + 42, 760, 12, 6, INK, 50);
+        if (v > 16) rbox(x, y + 42, 760.f * v / 1000, 12, 6, INK);
         hint("B", "Cancelar", e);
-    } else {
-        std::string m = msg.empty() && r.done ? r.error : msg;
-        bool okm = !msg.empty() && good;
-        if (m.empty() && in.tracked && r.done && !in.partial) { m = in.version == r.version ? "Você tem a versão mais nova." : "Instalado: " + in.version + ". Há uma versão nova."; okm = true; }
-        if (!m.empty()) put(m, x, 548, 21, okm ? OKC : HOT, false, 778);
-        auto b = buttons(p, r); button = std::max(0, std::min(button, (int)b.size() - 1));
-        int bx = x;
-        for (size_t i = 0; i < b.size(); i++) {
-            bool on = (int)i == button; int w = width(b[i].label, 24, true) + 52;
-            rbox(bx, 584, w, 56, 10, INK, on ? 255 : 46);
-            put(b[i].label, bx + w / 2, 597, 24, on ? BG : INK, true, 0, 1);
-            int a = b[i].act; hits.push_back({{bx, 584, w, 56}, [i, a] { button = (int)i; soundPlay(SND_OK); act(a); }});
-            bx += w + 14;
-        }
-        if (!b.empty()) e = hint("A", "Escolher", e);
-        hint("B", "Voltar", e);
-        hits.push_back({{1080, 660, 200, 60}, [] { press(B); }});
+        return;
     }
+    auto b = buttons(p, r); button = std::max(0, std::min(button, (int)b.size() - 1));
+    for (size_t i = 0; i < b.size(); i++, y += 58) {
+        bool on = (int)i == button; int a = b[i].act;
+        rbox(x, y, 400, 50, 10, INK, on ? 255 : 26);
+        put(b[i].label, x + 22, y + 10, 23, on ? BG : INK, on, 0, 0, a ? 1 : .6f);
+        if (a == 5 || a == 6) put("›", x + 372, y + 6, 26, on ? BG : INK, false, 0, 1);
+        hits.push_back({{x, y, 400, 50}, [i, a] { button = (int)i; if (a) { soundPlay(SND_OK); act(a); } }});
+    }
+    std::string m = msg.empty() && r.done ? r.error : msg; bool okm = !msg.empty() && good;
+    if (m.empty() && in.tracked && r.done && !in.partial) { m = in.version == r.version ? "Você tem a versão mais nova." : "Há uma versão nova."; okm = true; }
+    if (!m.empty()) soft(m, x, 616, 20, okm ? OKC : HOT, false, 776);
+    if (!b.empty()) e = hint("A", "Escolher", e);
+    hint("B", "Voltar", e);
+    hits.push_back({{1080, 660, 200, 60}, [] { press(B); }});
     if (confirm) {
         hits.clear();
         box(0, 0, 1280, 720, BG, 190);
@@ -567,6 +591,49 @@ static void drawDetail() {
         hits.push_back({{340, 404, 210, 52}, [] { press(A); }}); hits.push_back({{566, 404, 210, 52}, [] { press(B); }});
     }
 }
+static void drawPanel() {
+    panelIn += ((panel ? 1 : 0) - panelIn) * .24f;
+    if (!panel) { if (panelIn < .02f) panelIn = 0; }
+    if (panelIn <= 0) return;
+    const Port& p = cur(); const SDL_Color& c = rails[rail].color;
+    static int shown = OPTIONS; if (panel) shown = panel;
+    const float W = 500, X = 1280 - W * panelIn;
+    box(0, 0, 1280, 720, {0, 0, 0, 255}, (int)(120 * panelIn));
+    box(X, 0, W, 720, {(Uint8)(c.r / 5), (Uint8)(c.g / 5), (Uint8)(c.b / 5), 255}); box(X, 0, 2, 720, INK, 60);
+    if (panel) { hits.clear(); hits.push_back({{0, 0, 780, 720}, [] { press(B); }}); }
+    int x = (int)X + 40, y = 44;
+    put(shown == OPTIONS ? "Opções" : shown == PERF ? "Desempenho" : "Como preparar", x, y, 32, INK, true); y += 44;
+    put(p.title, x, y, 20, DIM, false, 420); y += 52;
+    if (shown == OPTIONS) {
+        auto b = options(); panelSel = std::max(0, std::min(panelSel, (int)b.size() - 1));
+        for (size_t i = 0; i < b.size(); i++, y += 60) {
+            bool on = (int)i == panelSel; int a = b[i].act;
+            if (i && a == 7) { box(x, y + 4, 420, 1, INK, 50); y += 18; }  // separa o jogo do aplicativo
+            if (on) rbox(x - 16, y, 452, 50, 10, INK);
+            put(b[i].label, x, y + 10, 23, on ? BG : INK, on);
+            if (a == 5 || a == 6) put("›", x + 414, y + 6, 26, on ? BG : INK, false, 0, 1);
+            if (panel) hits.push_back({{x - 16, y, 452, 50}, [i] { panelSel = (int)i; press(A); }});
+        }
+    } else if (shown == PERF) {
+        std::stringstream ss(p.perf); std::string l;
+        while (std::getline(ss, l)) {
+            size_t s = l.find('|'); if (s == std::string::npos) continue;
+            put(l.substr(0, s), x, y, 18, DIM); y += 24;
+            y += put(l.substr(s + 1), x, y, 23, INK, true, 420) + 10;
+            box(x, y, 420, 1, INK, 36); y += 12;
+        }
+    } else {
+        y += put(p.need, x, y, 23, INK, false, 420) + 26;
+        if (p.full) {
+            box(x, y, 420, 1, INK, 36); y += 20;
+            put("Para abrir", x, y, 18, DIM); y += 26;
+            put("Segure R ao iniciar um jogo e abra o Cais pelo Homebrew Menu. Pelo Álbum falta memória.", x, y, 23, INK, false, 420);
+        }
+    }
+    int e = 1232; if (panelIn < .9f) return;
+    if (shown == OPTIONS) e = hint("A", "Escolher", e);
+    hint("B", "Voltar", e);
+}
 static void frame() {
     if (changed.exchange(false)) { std::string id = cur().id; keepAwake(false); rebuild(); railPos = -1; soundPlay(resultOk ? SND_DONE : SND_ERROR);
         if (cur().id != id) for (size_t i = 0; i < rails.size(); i++) for (size_t j = 0; j < rails[i].items.size(); j++) if (ports[rails[i].items[j]].id == id) { rail = (int)i; rails[i].sel = (int)j; rails[i].pos = (float)j; } }
@@ -575,7 +642,7 @@ static void frame() {
     hits.clear();
     SDL_SetRenderDrawColor(ren, BG.r, BG.g, BG.b, 255); SDL_RenderClear(ren);
     if (ports.empty()) put("Não foi possível abrir o catálogo. Reinstale o Cais.", 64, 320, 28, INK, true);
-    else if (intro) drawIntro(); else if (detail) drawDetail(); else drawHome();
+    else if (intro) drawIntro(); else { if (detail) drawDetail(); else drawHome(); drawPanel(); }
     trimTexts(); trimPics();
 }
 static void tap(int x, int y) {
@@ -648,12 +715,12 @@ int main(int, char**) {
             if (ev.type == SDL_QUIT) running = false;
             else if (ev.type == SDL_CONTROLLERDEVICEADDED && !padc) padc = SDL_GameControllerOpen(ev.cdevice.which);
             else if (ev.type == SDL_CONTROLLERBUTTONDOWN) {
-                static const std::map<int, int> m{{SDL_CONTROLLER_BUTTON_DPAD_UP, UP}, {SDL_CONTROLLER_BUTTON_DPAD_DOWN, DOWN}, {SDL_CONTROLLER_BUTTON_DPAD_LEFT, LEFT}, {SDL_CONTROLLER_BUTTON_DPAD_RIGHT, RIGHT}, {SDL_CONTROLLER_BUTTON_A, A}, {SDL_CONTROLLER_BUTTON_B, B}, {SDL_CONTROLLER_BUTTON_LEFTSHOULDER, L}, {SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, R}};
+                static const std::map<int, int> m{{SDL_CONTROLLER_BUTTON_DPAD_UP, UP}, {SDL_CONTROLLER_BUTTON_DPAD_DOWN, DOWN}, {SDL_CONTROLLER_BUTTON_DPAD_LEFT, LEFT}, {SDL_CONTROLLER_BUTTON_DPAD_RIGHT, RIGHT}, {SDL_CONTROLLER_BUTTON_A, A}, {SDL_CONTROLLER_BUTTON_B, B}, {SDL_CONTROLLER_BUTTON_X, X}, {SDL_CONTROLLER_BUTTON_LEFTSHOULDER, L}, {SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, R}};
                 auto i = m.find(ev.cbutton.button); if (i != m.end()) k = i->second;
             } else if (ev.type == SDL_TEXTINPUT && typing) { if (query.size() < 40) query += ev.text.text; }
             else if (ev.type == SDL_MOUSEBUTTONDOWN && ev.button.button == SDL_BUTTON_LEFT && !typing && !ports.empty()) tap(ev.button.x, ev.button.y);
             else if (ev.type == SDL_MOUSEBUTTONDOWN && ev.button.button == SDL_BUTTON_RIGHT) k = B;
-            else if (ev.type == SDL_MOUSEWHEEL && !detail && ev.wheel.y) k = ev.wheel.y > 0 ? UP : DOWN;
+            else if (ev.type == SDL_MOUSEWHEEL && ev.wheel.y) k = ev.wheel.y > 0 ? UP : DOWN;
             else if (ev.type == SDL_KEYDOWN) {
                 int c = ev.key.keysym.sym;
                 if (typing) {
@@ -662,10 +729,10 @@ int main(int, char**) {
                     if (c == SDLK_ESCAPE || c == SDLK_RETURN || c == SDLK_KP_ENTER) { typing = false; SDL_StopTextInput(); runSearch(); }
                     continue;
                 }
-                static const std::map<int, int> m{{SDLK_UP, UP}, {SDLK_DOWN, DOWN}, {SDLK_LEFT, LEFT}, {SDLK_RIGHT, RIGHT}, {SDLK_RETURN, A}, {SDLK_KP_ENTER, A}, {SDLK_SPACE, A}, {SDLK_ESCAPE, B}, {SDLK_BACKSPACE, B}, {SDLK_F5, Y}, {SDLK_m, MINUS}, {SDLK_q, L}, {SDLK_e, R}};
+                static const std::map<int, int> m{{SDLK_UP, UP}, {SDLK_DOWN, DOWN}, {SDLK_LEFT, LEFT}, {SDLK_RIGHT, RIGHT}, {SDLK_RETURN, A}, {SDLK_KP_ENTER, A}, {SDLK_SPACE, A}, {SDLK_ESCAPE, B}, {SDLK_BACKSPACE, B}, {SDLK_F5, Y}, {SDLK_m, MINUS}, {SDLK_o, X}, {SDLK_q, L}, {SDLK_e, R}};
                 auto i = m.find(c); if (i != m.end() && (!ev.key.repeat || (i->second & (UP | DOWN | LEFT | RIGHT)))) k = i->second;
                 if (c == SDLK_F11 && !ev.key.repeat) SDL_SetWindowFullscreen(win, SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN_DESKTOP ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP);
-            } else if (ev.type == SDL_KEYUP && ev.key.keysym.sym == SDLK_f && !typing) k = X;  // ao soltar, para o F não entrar no texto
+            } else if (ev.type == SDL_KEYUP && ev.key.keysym.sym == SDLK_f && !typing && !detail && !panel && !ports.empty()) search();  // ao soltar, para o F não entrar no texto
             if (k && !typing && !ports.empty()) press(k);
         }
         frame(); SDL_RenderPresent(ren); SDL_Delay(2);
@@ -680,6 +747,7 @@ int main(int, char**) {
         if (keys.count(c)) press(keys[c]);
         else if (c.rfind("wait:", 0) == 0) SDL_Delay(atoi(c.c_str() + 5));
         else if (c == "idle") { Uint32 t = SDL_GetTicks(); while ((busy || !release(cur().id).done) && SDL_GetTicks() - t < 120000) SDL_Delay(50); }
+        else if (c == "busca") search();
         else if (c == "intro") { intro = true; introAt = SDL_GetTicks() - 1700; }
         else if (c == "capas") { Uint32 t = SDL_GetTicks(); while (coverBusy && SDL_GetTicks() - t < 60000) SDL_Delay(50); }
         else if (c.rfind("tap:", 0) == 0) { int x, y; if (sscanf(c.c_str(), "tap:%d:%d", &x, &y) == 2) tap(x, y); }
@@ -689,7 +757,7 @@ int main(int, char**) {
             frame(); SDL_RenderReadPixels(ren, nullptr, SDL_PIXELFORMAT_ARGB8888, s->pixels, s->pitch); SDL_SaveBMP(s, c.c_str() + 5); SDL_FreeSurface(s);
         }
         spin(1);
-        if (!ports.empty()) { SDL_LockMutex(mtx); printf("%-14s %s | %s | %s\n", c.c_str(), cur().id.c_str(), detail ? "detalhe" : rails[rail].name.c_str(), resultText.c_str()); SDL_UnlockMutex(mtx); }
+        if (!ports.empty()) { SDL_LockMutex(mtx); printf("%-14s %s | %s | %s\n", c.c_str(), cur().id.c_str(), panel == OPTIONS ? "opções" : panel == PERF ? "desempenho" : panel == PREP ? "preparar" : detail ? "detalhe" : rails[rail].name.c_str(), resultText.c_str()); SDL_UnlockMutex(mtx); }
     }
     if (!launch.empty()) printf("abrir %s\n", launch.c_str());
 #endif

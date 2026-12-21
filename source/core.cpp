@@ -66,7 +66,7 @@ std::vector<Port> loadCatalog(const std::string& path, std::vector<std::string>&
         p.id = str(v, "id"); p.title = str(v, "title"); p.rail = str(v, "rail"); p.kind = str(v, "kind");
         p.by = str(v, "by"); p.desc = str(v, "desc"); p.need = str(v, "need"); p.repo = str(v, "repo");
         p.tag = str(v, "tag"); p.asset = str(v, "asset"); p.name = str(v, "name"); p.dest = str(v, "dest");
-        p.rename = str(v, "rename"); p.nro = str(v, "nro"); p.color = str(v, "color"); p.accent = str(v, "accent"); p.cover = str(v, "cover"); p.series = str(v, "series");
+        p.rename = str(v, "rename"); p.nro = str(v, "nro"); p.color = str(v, "color"); p.accent = str(v, "accent"); p.cover = str(v, "cover"); p.series = str(v, "series"); p.perf = str(v, "perf");
         p.strip = (int)json_integer_value(json_object_get(v, "strip"));
         p.full = json_is_true(json_object_get(v, "full"));
         p.ready = json_is_true(json_object_get(v, "ready"));

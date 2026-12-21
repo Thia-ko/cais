@@ -6,10 +6,11 @@ int main() {
     const char* names[] = {"mover", "console", "abrir", "voltar", "erro", "pronto", "abertura"};
     std::vector<float> all; int bad = 0;
     for (int i = 0; i < SND_COUNT; i++) {
-        auto b = synth((Sound)i); float peak = 0;
+        auto b = synth((Sound)i); float peak = 0, jump = 0;
+        for (size_t k = 1; k < b.size(); k++) jump = std::fmax(jump, std::fabs(b[k] - b[k - 1]));
         for (float v : b) { if (!std::isfinite(v)) bad++; peak = std::fmax(peak, std::fabs(v)); }
-        bool ok = peak > .1f && peak <= .61f && std::fabs(b.back()) < .001f && std::fabs(b.front()) < .15f;
-        printf("%-9s %.2fs pico %.2f %s\n", names[i], b.size() / 48000.f, peak, ok ? "ok" : "FALHOU"); bad += !ok;
+        bool ok = peak > .05f && peak <= .4f && jump < .025f && std::fabs(b.back()) < .001f && std::fabs(b.front()) < .15f;
+        printf("%-9s %.2fs pico %.2f degrau %.4f %s\n", names[i], b.size() / 48000.f, peak, jump, ok ? "ok" : "FALHOU"); bad += !ok;
         for (int n = 0; n < (i < 2 ? 3 : 1); n++) { all.insert(all.end(), b.begin(), b.end()); all.insert(all.end(), 14400, 0.f); }
     }
     FILE* f = fopen("build/sons.wav", "wb"); if (!f) return 1;

@@ -6,52 +6,48 @@
 static const int RATE = 48000;
 static const float TAU = 6.2831853f;
 
-// Uma nota de sino suave: ataque curto, queda exponencial e dois harmônicos.
-static void note(std::vector<float>& b, float at, float hz, float decay, float vol, float attack = .004f) {
+// Nota macia: senoide com um pouco da oitava, entrada gradual e queda longa.
+static void note(std::vector<float>& b, float at, float hz, float decay, float vol, float attack = .012f) {
     size_t from = (size_t)(at * RATE);
     for (size_t i = from; i < b.size(); i++) {
-        float t = (float)(i - from) / RATE, e = std::exp(-t / decay) * std::min(1.f, t / attack);
-        b[i] += vol * e * (std::sin(TAU * hz * t) + .28f * std::exp(-t / (decay * .5f)) * std::sin(TAU * hz * 2.001f * t) + .1f * std::exp(-t / (decay * .25f)) * std::sin(TAU * hz * 3.99f * t));
+        float t = (float)(i - from) / RATE, in = t < attack ? .5f - .5f * std::cos(TAU / 2 * t / attack) : 1;
+        b[i] += vol * in * std::exp(-t / decay) * (std::sin(TAU * hz * t) + .12f * std::exp(-t / (decay * .4f)) * std::sin(TAU * hz * 2 * t));
     }
 }
-static void echo(std::vector<float>& b, float delay, float amount) {
-    size_t d = (size_t)(delay * RATE);
-    for (size_t i = d; i < b.size(); i++) b[i] += b[i - d] * amount;
-}
-static void click(std::vector<float>& b, float vol) {  // toque seco no começo do som
-    unsigned r = 1; float low = 0;
-    for (size_t i = 0; i < b.size() && i < (size_t)RATE / 100; i++) {
-        r = r * 1103515245u + 12345u;
-        low += ((float)((r >> 16) & 0x7fff) / 16384 - 1 - low) * .35f;
-        b[i] += vol * low * std::exp(-(float)i / (RATE * .0018f));
+// Ambiência curta: ecos cada vez mais baixos e abafados.
+static void room(std::vector<float>& b, float amount) {
+    std::vector<float> dry = b; const float at[] = {.031f, .053f, .083f, .127f, .19f}; float low = 0;
+    for (size_t i = 0; i < b.size(); i++) {
+        float v = 0;
+        for (int n = 0; n < 5; n++) { size_t d = (size_t)(at[n] * RATE); if (i >= d) v += dry[i - d] * (1 - n * .17f); }
+        low += (v - low) * .12f; b[i] += low * amount;
     }
 }
 std::vector<float> synth(Sound s) {
-    static const float len[] = {.12f, .2f, .6f, .45f, .4f, 1.2f, 4.6f};
+    static const float len[] = {.3f, .4f, .8f, .7f, .7f, 1.6f, 5.2f};
     std::vector<float> b((size_t)(len[s] * RATE), 0.f);
     switch (s) {
-    case SND_MOVE: click(b, .3f); note(b, 0, 1318.5f, .018f, .2f, .001f); break;
-    case SND_CONSOLE: click(b, .3f); note(b, 0, 987.8f, .03f, .2f, .001f); note(b, .022f, 1480, .03f, .1f, .001f); break;
-    case SND_OK: note(b, 0, 880, .09f, .2f); note(b, .07f, 1318.5f, .14f, .2f); echo(b, .11f, .25f); break;
-    case SND_BACK: note(b, 0, 1108.7f, .07f, .17f); note(b, .06f, 740, .11f, .19f); break;
-    case SND_ERROR: note(b, 0, 220, .07f, .3f); note(b, .13f, 207.7f, .1f, .3f); break;
-    case SND_DONE: note(b, 0, 659.3f, .2f, .16f); note(b, .11f, 880, .2f, .16f); note(b, .22f, 1318.5f, .35f, .18f); echo(b, .17f, .3f); break;
-    default: {  // abertura: acorde que cresce devagar, com brilhos por cima
-        const float chord[] = {110, 164.8f, 220, 277.2f, 415.3f, 493.9f};
+    case SND_MOVE: note(b, 0, 587.3f, .035f, .1f, .007f); room(b, .22f); break;
+    case SND_CONSOLE: note(b, 0, 440, .06f, .1f, .01f); note(b, .035f, 659.3f, .06f, .06f, .012f); room(b, .25f); break;
+    case SND_OK: note(b, 0, 523.3f, .13f, .1f); note(b, .07f, 784, .18f, .09f, .02f); room(b, .3f); break;
+    case SND_BACK: note(b, 0, 587.3f, .1f, .09f); note(b, .065f, 440, .15f, .09f, .02f); room(b, .3f); break;
+    case SND_ERROR: note(b, 0, 293.7f, .12f, .13f, .02f); note(b, .15f, 246.9f, .17f, .13f, .02f); room(b, .25f); break;
+    case SND_DONE: note(b, 0, 440, .3f, .08f, .02f); note(b, .13f, 554.4f, .3f, .08f, .02f); note(b, .26f, 659.3f, .5f, .09f, .03f); room(b, .35f); break;
+    default: {  // abertura: acorde grave que entra e sai devagar
+        const float chord[] = {110, 164.8f, 220, 277.2f, 329.6f, 493.9f};
         for (size_t i = 0; i < b.size(); i++) {
             float t = (float)i / RATE, v = 0;
-            float e = t < 1.5f ? std::pow(std::sin(t / 1.5f * TAU / 4), 2.f) : std::exp(-(t - 1.5f) / 1.1f);
-            for (int n = 0; n < 6; n++)
-                v += (std::sin(TAU * chord[n] * t) + .8f * std::sin(TAU * chord[n] * 1.004f * t + n) + .22f * std::sin(TAU * chord[n] * 2 * t + n)) / (1 + n * .35f);
-            b[i] = .06f * e * v;
+            float e = t < 1.9f ? .5f - .5f * std::cos(TAU / 2 * t / 1.9f) : std::exp(-(t - 1.9f) * (t - 1.9f) / 2.4f);
+            for (int n = 0; n < 6; n++) v += (std::sin(TAU * chord[n] * t) + .8f * std::sin(TAU * chord[n] * 1.003f * t + n)) / (1 + n * .5f);
+            b[i] = .05f * e * v;
         }
-        note(b, 1.2f, 1108.7f, .5f, .05f, .02f); note(b, 1.45f, 1661.2f, .5f, .05f, .02f); note(b, 1.7f, 2217.5f, .7f, .045f, .02f);
-        echo(b, .29f, .32f);
+        note(b, 1.5f, 659.3f, .8f, .03f, .15f); note(b, 1.9f, 880, .9f, .022f, .2f);
+        room(b, .3f);
     } }
     float peak = 0;
     for (float v : b) peak = std::max(peak, std::fabs(v));
     if (peak > .6f) for (float& v : b) v *= .6f / peak;
-    size_t tail = std::min(b.size(), (size_t)(RATE / 40));  // termina em zero, sem estalo
+    size_t tail = std::min(b.size(), (size_t)(RATE / 12));  // termina em zero, sem estalo
     for (size_t i = 0; i < tail; i++) b[b.size() - 1 - i] *= (float)i / tail;
     return b;
 }
