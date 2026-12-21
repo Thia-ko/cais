@@ -6,7 +6,7 @@
 #include <vector>
 
 struct Port {
-    std::string id, title, rail, kind, by, desc, need, repo, tag, asset, name, dest, rename, nro, color, accent, cover;
+    std::string id, title, rail, kind, by, desc, need, repo, tag, asset, name, dest, rename, nro, color, accent, cover, series;
     int strip = 0;
     bool full = false, ready = false, oc = false;
 };

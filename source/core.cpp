@@ -11,8 +11,13 @@
 #include <minizip/unzip.h>
 #include <set>
 #include <sys/stat.h>
-#include <sys/statvfs.h>
 #include <unistd.h>
+#ifdef _WIN32
+#include <windows.h>
+#define mkdir(p, m) mkdir(p)
+#else
+#include <sys/statvfs.h>
+#endif
 
 std::string ROOT = "sdmc:";
 std::atomic<bool> g_cancel{false};
@@ -32,6 +37,15 @@ bool wildcard(const char* p, const char* s) {
 }
 static bool exists(const std::string& p) { struct stat st; return stat(p.c_str(), &st) == 0; }
 static bool isDir(const std::string& p) { struct stat st; return stat(p.c_str(), &st) == 0 && S_ISDIR(st.st_mode); }
+static bool lacksSpace(long long need) {
+#ifdef _WIN32
+    ULARGE_INTEGER n;
+    return GetDiskFreeSpaceExA(ROOT.c_str(), &n, nullptr, nullptr) && (long long)n.QuadPart < need;
+#else
+    struct statvfs vs;
+    return statvfs((ROOT + "/").c_str(), &vs) == 0 && (long long)vs.f_bavail * (long long)vs.f_frsize < need;
+#endif
+}
 static bool mkdirs(const std::string& full) {  // cria todas as pastas até a última "/"
     for (size_t i = ROOT.size() + 1; (i = full.find('/', i)) != std::string::npos; i++) {
         std::string d = full.substr(0, i);
@@ -52,7 +66,7 @@ std::vector<Port> loadCatalog(const std::string& path, std::vector<std::string>&
         p.id = str(v, "id"); p.title = str(v, "title"); p.rail = str(v, "rail"); p.kind = str(v, "kind");
         p.by = str(v, "by"); p.desc = str(v, "desc"); p.need = str(v, "need"); p.repo = str(v, "repo");
         p.tag = str(v, "tag"); p.asset = str(v, "asset"); p.name = str(v, "name"); p.dest = str(v, "dest");
-        p.rename = str(v, "rename"); p.nro = str(v, "nro"); p.color = str(v, "color"); p.accent = str(v, "accent"); p.cover = str(v, "cover");
+        p.rename = str(v, "rename"); p.nro = str(v, "nro"); p.color = str(v, "color"); p.accent = str(v, "accent"); p.cover = str(v, "cover"); p.series = str(v, "series");
         p.strip = (int)json_integer_value(json_object_get(v, "strip"));
         p.full = json_is_true(json_object_get(v, "full"));
         p.ready = json_is_true(json_object_get(v, "ready"));
@@ -95,7 +109,10 @@ static std::string fetch(const std::string& url, Sink& k, bool progress) {
     CURL* c = curl_easy_init();
     if (!c) return "Não foi possível iniciar a rede.";
     curl_easy_setopt(c, CURLOPT_URL, url.c_str());
-    curl_easy_setopt(c, CURLOPT_USERAGENT, "Cais/0.1");
+    curl_easy_setopt(c, CURLOPT_USERAGENT, "Cais/0.3 (homebrew catalog)");
+#ifdef _WIN32
+    curl_easy_setopt(c, CURLOPT_SSL_OPTIONS, (long)CURLSSLOPT_NATIVE_CA);
+#endif
     curl_easy_setopt(c, CURLOPT_FOLLOWLOCATION, 1L);
     curl_easy_setopt(c, CURLOPT_MAXREDIRS, 5L);
     curl_easy_setopt(c, CURLOPT_PROTOCOLS, (long)CURLPROTO_HTTPS);
@@ -241,8 +258,7 @@ static std::string unpack(const Port& p, const std::string& zip, std::set<std::s
         if (!rel.empty()) { total += fi.uncompressed_size; count++; }
     }
     if (!count) return "O pacote está vazio.";
-    struct statvfs vs;
-    if (statvfs((ROOT + "/").c_str(), &vs) == 0 && (unsigned long long)vs.f_bavail * vs.f_frsize < total + (32ull << 20))
+    if (lacksSpace((long long)total + (32ll << 20)))
         return "Falta espaço no cartão SD para extrair.";
     std::vector<char> buf(512 * 1024);
     for (int r = unzGoToFirstFile(z.get()); r == UNZ_OK; r = unzGoToNextFile(z.get())) {
@@ -273,8 +289,7 @@ std::string installPort(const Port& p, const Release& r, const Stage& stage) {
     g_progress = 0;
     std::string tmp = ROOT + BASE + "/tmp/" + p.id + ".part";
     if (!mkdirs(tmp)) return "Não foi possível criar a pasta temporária no cartão.";
-    struct statvfs vs;
-    if (statvfs((ROOT + "/").c_str(), &vs) == 0 && (long long)(vs.f_bavail * vs.f_frsize) < r.size + (32ll << 20))
+    if (lacksSpace(r.size + (32ll << 20)))
         return "Falta espaço no cartão SD para baixar.";
     if (r.sha256.empty() && r.md5.empty()) return "O servidor não informou a assinatura do arquivo, então não dá para conferir.";
     stage("Baixando");
@@ -314,7 +329,8 @@ bool fetchCover(const Port& p, std::atomic<bool>& stop) {
     Sink k; k.s = &body; k.max = 4 << 20; k.stop = &stop;
     if (!fetch(p.cover, k, false).empty()) return false;
     bool png = body.compare(0, 4, "\x89PNG") == 0, jpg = body.compare(0, 3, "\xff\xd8\xff") == 0;
-    if (!png && !jpg) return false;
+    bool webp = body.compare(0, 4, "RIFF") == 0 && body.compare(8, 4, "WEBP") == 0;
+    if (!png && !jpg && !webp) return false;
     FILE* f = fopen((dst + ".part").c_str(), "wb");
     if (!f) return false;
     bool ok = fwrite(body.data(), 1, body.size(), f) == body.size();

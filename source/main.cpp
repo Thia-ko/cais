@@ -1,10 +1,12 @@
 // Cais: catálogo de ports para Nintendo Switch.
 #include "core.hpp"
+#include "sound.hpp"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 #include <SDL2/SDL_ttf.h>
 #include <algorithm>
 #include <cmath>
+#include <ctime>
 #include <curl/curl.h>
 #include <deque>
 #include <sstream>
@@ -12,9 +14,12 @@
 #ifdef __SWITCH__
 #include <switch.h>
 #endif
+#ifdef _WIN32
+#include <direct.h>
+#endif
 
-enum { UP = 1, DOWN = 2, LEFT = 4, RIGHT = 8, A = 16, B = 32, X = 64, Y = 128, L = 256, R = 512, PLUS = 1024 };
-static const SDL_Color INK{250, 243, 236, 255}, DIM{190, 176, 168, 255}, BG{21, 16, 15, 255}, HOT{255, 90, 60, 255}, OKC{120, 214, 170, 255};
+enum { UP = 1, DOWN = 2, LEFT = 4, RIGHT = 8, A = 16, B = 32, X = 64, Y = 128, L = 256, R = 512, PLUS = 1024, MINUS = 2048 };
+static const SDL_Color INK{255, 255, 255, 255}, DIM{206, 214, 224, 255}, BG{12, 14, 20, 255}, HOT{255, 138, 110, 255}, OKC{150, 236, 190, 255};
 
 static SDL_Renderer* ren;
 static std::string RES = "romfs:";
@@ -142,18 +147,28 @@ static SDL_Surface* backdrop(const std::string& id) {
 static SDL_Surface* boxArt(const std::string& id) {  // capa inteira para o topo; sem ela, um ponto vazio
     SDL_Surface* c = realCover(id);
     if (!c) return blank(1, 1);
-    float k = std::min(430.f / c->w, 300.f / c->h);
+    float k = std::min({400.f / c->w, 280.f / c->h, 1.6f});
     SDL_Surface* out = resized(c, {0, 0, c->w, c->h}, std::max(2, (int)(c->w * k)), std::max(2, (int)(c->h * k)));
     SDL_FreeSurface(c);
+    return out;
+}
+static SDL_Surface* miniature(const std::string& id) {  // para a lista, já no tamanho certo
+    SDL_Surface* c = realCover(id); SDL_Surface* t = c ? coverTile(c) : openImage(RES + "/art/" + id + ".png");
+    if (c) SDL_FreeSurface(c);
+    if (!t) return nullptr;
+    SDL_Surface* out = resized(t, {0, 0, t->w, t->h}, 120, 160);
+    SDL_FreeSurface(t);
     return out;
 }
 static Tex& pic(const std::string& file) {
     Tex& t = pics[file];
     t.used = SDL_GetTicks();
     if (!t.t) {
-        size_t bg = file.find("_bg."), art = file.find("_art");
+        size_t bg = file.find("_bg."), art = file.find("_art"), mini = file.find("_min");
         SDL_Surface* s = nullptr;
-        if (art != std::string::npos) s = boxArt(file.substr(0, art));
+        if (mini != std::string::npos) s = miniature(file.substr(0, mini));
+        else if (file.rfind("c_", 0) == 0) s = nullptr;
+        else if (art != std::string::npos) s = boxArt(file.substr(0, art));
         else if (bg != std::string::npos) s = backdrop(file.substr(0, bg));
         else if (SDL_Surface* c = realCover(file.substr(0, file.rfind('.')))) { s = coverTile(c); SDL_FreeSurface(c); }
         if (s) { t.t = SDL_CreateTextureFromSurface(ren, s); SDL_FreeSurface(s); }
@@ -253,12 +268,13 @@ static void startRemove(const Port& p) {
 }
 
 // ---------------------------------------------------------------- estado
-struct Rail { std::string name; std::vector<int> items; int sel = 0; float scroll = 0; };
+struct Rail { std::string name; std::vector<int> items; int sel = 0; float pos = 0; std::string icon, year; SDL_Color color{40, 60, 90, 255}; };
 static std::vector<Port> ports; static std::vector<std::string> railNames;
 static std::map<std::string, Installed> installed;
 static std::vector<Rail> rails;
 static int rail = 0, button = 0; static bool detail = false, confirm = false, running = true;
-static float bgFade = 1; static std::string bgNow, bgOld, query, launch;
+static float railPos = -1, artFade = 0; static std::string artNow, query, launch;
+static Uint32 artAt = 0, introAt = 0; static bool intro = false, typing = false, keyboard = false;
 struct Hit { SDL_Rect r; std::function<void()> f; };
 static std::vector<Hit> hits;
 
@@ -268,17 +284,20 @@ static void rebuild() {
     std::map<std::string, int> sel; for (auto& r : rails) sel[r.name] = r.sel;
     for (auto& p : ports) installed[p.id] = readInstalled(p);
     rails.clear();
-    auto add = [&](const std::string& n, std::function<bool(const Port&)> f) {
-        Rail r; r.name = n;
+    auto add = [&](const std::string& spec, std::function<bool(const Port&)> f) {  // nome|ícone|ano|cor
+        std::stringstream ss(spec); std::string n, hex; Rail r;
+        std::getline(ss, n, '|'); std::getline(ss, r.icon, '|'); std::getline(ss, r.year, '|'); std::getline(ss, hex, '|');
+        unsigned v = 0; if (sscanf(hex.c_str(), "#%x", &v) == 1) r.color = {(Uint8)(v >> 16), (Uint8)(v >> 8), (Uint8)v, 255};
+        r.name = n;
         for (size_t i = 0; i < ports.size(); i++) if (f(ports[i])) r.items.push_back((int)i);
-        r.sel = std::min(sel[n], (int)r.items.size() - 1);
+        r.sel = std::min(sel[n], (int)r.items.size() - 1); r.pos = (float)r.sel;
         if (!r.items.empty()) rails.push_back(r);
     };
-    if (!query.empty()) add("Busca", [&](const Port& p) { return fold(p.title + " " + p.by + " " + p.rail + " " + p.desc).find(fold(query)) != std::string::npos; });
-    add("Instalados", [&](const Port& p) { return installed[p.id].tracked || installed[p.id].present; });
-    for (auto& n : railNames) add(n, [&](const Port& p) { return p.rail == n; });
+    if (!query.empty()) add("Busca|busca||#3d4658", [&](const Port& p) { return fold(p.title + " " + p.by + " " + p.rail + " " + p.series + " " + p.desc).find(fold(query)) != std::string::npos; });
+    add("Instalados|inst||#2c6a5c", [&](const Port& p) { return installed[p.id].tracked || installed[p.id].present; });
+    for (auto& n : railNames) { std::string name = n.substr(0, n.find('|')); add(n, [&](const Port& p) { return p.rail == name; }); }
     int found = -1, first = 0;
-    for (size_t i = 0; i < rails.size(); i++) { if (rails[i].name == keep) found = (int)i; if (rails[i].name == railNames[0]) first = (int)i; }
+    for (size_t i = 0; i < rails.size(); i++) { if (rails[i].name == keep) found = (int)i; if (rails[i].name == railNames[0].substr(0, railNames[0].find('|'))) first = (int)i; }
     rail = found >= 0 ? found : first;
 }
 static const Port& cur() { return ports[rails[rail].items[rails[rail].sel]]; }
@@ -297,62 +316,117 @@ static std::vector<Btn> buttons(const Port& p, const Release& r) {
 }
 static void act(int a) {
     const Port p = cur();
+#ifdef __SWITCH__
     if (a == 1) { launch = ROOT + p.nro; running = false; }
+#else
+    if (a == 1) { SDL_LockMutex(mtx); resultText = "No computador dá para ver e baixar. Para jogar, abra no Switch."; resultOk = false; SDL_UnlockMutex(mtx); launch = ROOT + p.nro; }
+#endif
     if (a == 2) startInstall(p, release(p.id));
     if (a == 3) confirm = true;
     if (a == 4) lookup(p);
 }
 static void openDetail() { detail = true; button = 0; SDL_LockMutex(mtx); resultText.clear(); SDL_UnlockMutex(mtx); lookup(cur()); }
+static void runSearch() {
+    rebuild(); railPos = -1;
+    if (query.empty()) return;
+    if (rails[0].name == "Busca") { rail = 0; soundPlay(SND_OK); return; }
+    SDL_LockMutex(mtx); resultText = "Nada encontrado para “" + query + "”."; resultOk = false; SDL_UnlockMutex(mtx);
+    query.clear(); soundPlay(SND_ERROR);
+}
 static void search() {
 #ifdef __SWITCH__
     SwkbdConfig k; char out[64] = "";
-    if (R_SUCCEEDED(swkbdCreate(&k, 0))) {
-        swkbdConfigMakePresetDefault(&k); swkbdConfigSetGuideText(&k, "Nome do port"); swkbdConfigSetInitialText(&k, query.c_str());
-        swkbdConfigSetStringLenMax(&k, 40);
-        if (R_SUCCEEDED(swkbdShow(&k, out, sizeof out))) query = out; else { swkbdClose(&k); return; }
-        swkbdClose(&k);
-    }
+    if (R_FAILED(swkbdCreate(&k, 0))) return;
+    swkbdConfigMakePresetDefault(&k); swkbdConfigSetGuideText(&k, "Nome do jogo"); swkbdConfigSetInitialText(&k, query.c_str());
+    swkbdConfigSetStringLenMax(&k, 40);
+    bool ok = R_SUCCEEDED(swkbdShow(&k, out, sizeof out)); swkbdClose(&k);
+    if (!ok) return;
+    query = out;
 #else
+    if (keyboard) { typing = true; query.clear(); SDL_StartTextInput(); return; }
     query = query.empty() ? (getenv("CAIS_QUERY") ? getenv("CAIS_QUERY") : "zelda") : "";
 #endif
-    rebuild();
-    if (!query.empty()) { if (rails[0].name == "Busca") rail = 0; else { SDL_LockMutex(mtx); resultText = "Nada encontrado para “" + query + "”."; resultOk = false; SDL_UnlockMutex(mtx); query.clear(); } }
+    runSearch();
+}
+static void toggleSound() {
+    soundMute(!soundMuted());
+    std::string f = ROOT + "/config/cais/mudo";
+    if (soundMuted()) { if (FILE* h = fopen(f.c_str(), "wb")) fclose(h); } else { remove(f.c_str()); soundPlay(SND_OK); }
+    SDL_LockMutex(mtx); resultText = soundMuted() ? "Sons desligados" : "Sons ligados"; resultOk = true; SDL_UnlockMutex(mtx);
 }
 static void press(int k) {
+    if (intro) { intro = false; return; }
     if (confirm) {
-        if (k & A) { confirm = false; button = 0; startRemove(cur()); }
-        if (k & B) confirm = false;
+        if (k & A) { confirm = false; button = 0; soundPlay(SND_OK); startRemove(cur()); }
+        else if (k & B) { confirm = false; soundPlay(SND_BACK); }
         return;
     }
     if (detail) {
-        auto b = buttons(cur(), release(cur().id));
+        auto b = buttons(cur(), release(cur().id)); int was = button;
         if (k & LEFT) button = std::max(0, button - 1);
         if (k & RIGHT) button = std::min(std::max(0, (int)b.size() - 1), button + 1);
-        if ((k & A) && button < (int)b.size()) act(b[button].act);
-        if (k & B) { if (busy) g_cancel = true; else { detail = false; SDL_LockMutex(mtx); resultText.clear(); SDL_UnlockMutex(mtx); } }
+        if (button != was) soundPlay(SND_MOVE);
+        if ((k & A) && button < (int)b.size()) { soundPlay(SND_OK); act(b[button].act); }
+        else if (k & B) { soundPlay(SND_BACK); if (busy) g_cancel = true; else { detail = false; SDL_LockMutex(mtx); resultText.clear(); SDL_UnlockMutex(mtx); } }
         return;
     }
-    Rail& r = rails[rail];
+    Rail& r = rails[rail]; int wasRail = rail, wasSel = r.sel;
     if (k & (LEFT | RIGHT | UP | DOWN | L | R)) { SDL_LockMutex(mtx); resultText.clear(); SDL_UnlockMutex(mtx); }
-    if ((k & LEFT) && r.sel > 0) r.sel--;
-    if ((k & RIGHT) && r.sel + 1 < (int)r.items.size()) r.sel++;
-    if ((k & (UP | L)) && rail > 0) rail--;
-    else if ((k & (DOWN | R)) && rail + 1 < (int)rails.size()) rail++;
-    if (k & X) search();
+    if ((k & UP) && r.sel > 0) r.sel--;
+    else if ((k & DOWN) && r.sel + 1 < (int)r.items.size()) r.sel++;
+    if ((k & (LEFT | L)) && rail > 0) rail--;
+    else if ((k & (RIGHT | R)) && rail + 1 < (int)rails.size()) rail++;
+    if (rail != wasRail) soundPlay(SND_CONSOLE); else if (r.sel != wasSel) soundPlay(SND_MOVE);
+    if (k & X) { search(); return; }
+    if (k & MINUS) toggleSound();
     if (k & Y) {
         for (auto& i : pics) SDL_DestroyTexture(i.second.t);
-        pics.clear(); prepareCoverDir(ports); startCovers(ports);
+        pics.clear(); prepareCoverDir(ports); startCovers(ports); soundPlay(SND_OK);
         SDL_LockMutex(mtx); resultText = "Capas recarregadas"; resultOk = true; SDL_UnlockMutex(mtx);
     }
-    if ((k & B) && !query.empty()) { query.clear(); rebuild(); }
-    if (k & A) openDetail();
+    if ((k & B) && !query.empty()) { query.clear(); rebuild(); railPos = -1; soundPlay(SND_BACK); return; }
+    if (k & A) { soundPlay(SND_OK); openDetail(); }
     if (k & PLUS) running = false;
 }
 
 // ---------------------------------------------------------------- telas
+static int soft(const std::string& s, int x, int y, int size, SDL_Color c, bool bold = false, int wrap = 0, int align = 0, float alpha = 1) {
+    put(s, x + 1, y + 2, size, {0, 0, 0, 255}, bold, wrap, align, alpha * .45f);  // sombra leve, para ler sobre as ondas
+    return put(s, x, y, size, c, bold, wrap, align, alpha);
+}
+static SDL_Color shade(const float* c, float k) { return {(Uint8)std::min(255.f, c[0] * k), (Uint8)std::min(255.f, c[1] * k), (Uint8)std::min(255.f, c[2] * k), 255}; }
+// Cor do console, capa desfocada por baixo e faixas de onda em movimento.
+static void scene(const Port& p, const Rail& r) {
+    static float tint[3] = {-1, -1, -1};
+    const float to[3] = {(float)r.color.r, (float)r.color.g, (float)r.color.b};
+    for (int i = 0; i < 3; i++) tint[i] = tint[i] < 0 ? to[i] : tint[i] + (to[i] - tint[i]) * .07f;
+    SDL_Vertex q[4] = {{{0, 0}, shade(tint, .28f), {0, 0}}, {{1280, 0}, shade(tint, .5f), {0, 0}}, {{0, 720}, shade(tint, .62f), {0, 0}}, {{1280, 720}, shade(tint, 1.05f), {0, 0}}};
+    const int qi[6] = {0, 1, 2, 1, 3, 2};
+    SDL_RenderGeometry(ren, nullptr, q, 4, qi, 6);
+    if (p.id != artNow) { artNow = p.id; artAt = SDL_GetTicks(); artFade = 0; }
+    if (SDL_GetTicks() - artAt > 160 || detail) artFade = std::min(1.f, artFade + .08f);  // não carrega a capa grande enquanto passa rápido
+    if (artFade > 0) image(p.id + "_bg.jpg", 0, 0, 1280, 720, artFade * .34f);
+    const int N = 48; float t = SDL_GetTicks() / 1000.f;
+    SDL_Vertex v[(N + 1) * 2]; int ix[N * 6];
+    for (int w = 0; w < 4; w++) {
+        for (int i = 0; i <= N; i++) {
+            float x = 1280.f * i / N;
+            float y = 455 + w * 16 + 58 * std::sin(x * .0032f + t * .22f + w * .8f) + 24 * std::sin(x * .0075f - t * .31f + w * 1.7f);
+            float h = 70 + 46 * std::sin(x * .0045f + t * .27f + w * 2.1f);
+            int a = 34 + (int)(20 * std::sin(x * .006f - t * .4f + w));
+            v[i * 2] = {{x, y}, {255, 255, 255, (Uint8)a}, {0, 0}}; v[i * 2 + 1] = {{x, y + h}, {255, 255, 255, 0}, {0, 0}};
+        }
+        for (int i = 0; i < N; i++) { int b = i * 2, n = i * 6; ix[n] = b; ix[n + 1] = b + 1; ix[n + 2] = b + 2; ix[n + 3] = b + 1; ix[n + 4] = b + 3; ix[n + 5] = b + 2; }
+        SDL_RenderGeometry(ren, nullptr, v, (N + 1) * 2, ix, N * 6);
+    }
+    for (int i = 0; i < 34; i++) {  // brilhos
+        float s = 6 + (i * 37 % 11), x = std::fmod(i * 173.3f + t * s, 1300.f) - 10, y = 440 + 90 * std::sin(i * 2.4f + t * .12f) + 30 * std::sin(t * .5f + i);
+        float d = 1.5f + i % 3; box(x, y, d, d, INK, 30 + (int)(60 * (.5f + .5f * std::sin(t * 1.4f + i * 1.9f))));
+    }
+}
 static int badge(const std::string& s, int x, int y, SDL_Color bg, SDL_Color fg) {
     int w = width(s, 18, true) + 24;
-    rbox(x, y, w, 30, 6, bg);
+    rbox(x, y, w, 30, 6, bg, bg.a);
     put(s, x + 12, y + 4, 18, fg, true);
     return w + 10;
 }
@@ -361,67 +435,88 @@ static void badges(const Port& p, int x, int y) {
     if (in.partial) x += badge("Instalação incompleta", x, y, HOT, BG);
     else if (in.present) x += badge("Instalado", x, y, OKC, BG);
     if (p.ready) x += badge("Pronto para jogar", x, y, INK, BG);
-    else if (p.kind != "guide") x += badge("Precisa do seu jogo", x, y, {92, 74, 67, 255}, INK);
+    else if (p.kind != "guide") x += badge("Precisa do seu jogo", x, y, {0, 0, 0, 110}, INK);
     if (p.kind == "guide") x += badge("Guia", x, y, INK, BG);
     if (p.oc) badge("Exige overclock", x, y, HOT, BG);
 }
-static int hint(const std::string& k, const std::string& s, int right) {
+static int hint(std::string k, const std::string& s, int right) {
+    if (keyboard) { static const std::map<std::string, std::string> pc{{"A", "Enter"}, {"B", "Esc"}, {"X", "F"}, {"Y", "F5"}, {"−", "M"}}; auto i = pc.find(k); if (i != pc.end()) k = i->second; }
     int w = width(s, 20, false); right -= w; put(s, right, 677, 20, INK);
     int kw = std::max(28, width(k, 18, true) + 18); right -= kw + 8;
     rbox(right, 675, kw, 28, 13, INK); put(k, right + kw / 2, 678, 18, BG, true, 0, 1);
     return right - 26;
 }
-static void background(const Port& p) {
-    std::string f = p.id + "_bg.jpg";
-    if (f != bgNow) { bgOld = bgNow; bgNow = f; bgFade = bgOld.empty() ? 1 : 0; }
-    if (bgFade < 1 && !bgOld.empty()) image(bgOld, 0, 0, 1280, 720);
-    image(bgNow, 0, 0, 1280, 720, bgFade);
-    bgFade = std::min(1.f, bgFade + .09f);
-}
 static void drawHome() {
     const Port& p = cur(); Rail& r = rails[rail];
-    background(p);
-    Tex& art = pic(p.id + "_art");
-    if (art.w > 1) { float ax = 1216 - art.w, ay = 34 + (300 - art.h) / 2.f; box(ax + 8, ay + 10, art.w, art.h, {0, 0, 0, 255}, 90); image(p.id + "_art", ax, ay, art.w, art.h, bgFade); }
-    put("Cais", 64, 26, 30, INK, true);
-    int y = 92;
-    y += put(p.title, 64, y, 54, INK, true, art.w > 1 ? 1100 - art.w : 760) + 2;
-    put(p.by, 64, y, 22, DIM); y += 38;
-    badges(p, 64, y); y += 42;
-    if (y < 280) put(p.desc, 64, y, 22, INK, false, 640);
-    int x = 64;
+    scene(p, r);
+    if (railPos < 0) railPos = (float)rail;
+    railPos += (rail - railPos) * .2f; r.pos += (r.sel - r.pos) * .22f;
+    if (std::fabs(rail - railPos) < .003f) railPos = (float)rail;
+    if (std::fabs(r.sel - r.pos) < .003f) r.pos = (float)r.sel;
+    soft("Cais", 48, 30, 28, INK, true);
+    time_t now = time(nullptr); char clock[32] = "";
+    if (tm* l = localtime(&now)) strftime(clock, sizeof clock, "%d/%m  %H:%M", l);
+    soft(clock, 1232, 32, 24, INK, false, 0, 2);
+    // consoles
+    const float CX = 300;
     for (size_t i = 0; i < rails.size(); i++) {
-        bool on = (int)i == rail; int w = width(rails[i].name, 24, true);
-        put(rails[i].name, x, 356, 24, on ? INK : DIM, true);
-        if (on) rbox(x, 390, w, 5, 2, HOT);
-        hits.push_back({{x - 10, 344, w + 20, 54}, [i] { rail = (int)i; }});
-        x += w + 38;
+        float d = i - railPos, near_ = std::max(0.f, 1 - std::fabs(d)), x = CX + d * 140, s = 62 + 40 * near_;
+        if (x < -80 || x > 1360) continue;
+        image("c_" + rails[i].icon + ".png", x - s / 2, 214 - s / 2, s, s, .5f + .5f * near_);
+        if (near_ > .5f) soft(rails[i].name, (int)x, 270, 20, INK, true, 0, 1, near_ * 2 - 1);
+        hits.push_back({{(int)(x - 60), 156, 120, 116}, [i] { if (rail != (int)i) { rail = (int)i; soundPlay(SND_CONSOLE); } }});
     }
-    float want = std::max(0.f, std::min(r.sel * 184.f - 400, r.items.size() * 184.f - 1152 - 16));
-    if ((int)r.items.size() <= 6) want = 0;
-    r.scroll += (want - r.scroll) * .22f;
-    for (int pass = 0; pass < 2; pass++)
-        for (size_t i = 0; i < r.items.size(); i++) {
-            bool on = (int)i == r.sel; if (on != (pass == 1)) continue;
-            float cx = 64 + i * 184 - r.scroll, cy = 422, w = 168, h = 224;
-            if (cx > 1290 || cx + w < -10) continue;
-            const Port& q = ports[r.items[i]];
-            if (on) { cx -= 6; cy -= 8; w += 12; h += 16; box(cx - 4, cy - 4, w + 8, h + 8, INK); }
-            image(q.id + ".png", cx, cy, w, h, on ? 1 : .8f);
-            if (installed[q.id].present) { rbox(cx + w - 34, cy + 8, 26, 26, 13, OKC); put("✓", (int)(cx + w - 21), (int)cy + 9, 18, BG, true, 0, 1); }
-            hits.push_back({{(int)cx, (int)cy, (int)w, (int)h}, [i, on] { if (on) openDetail(); else rails[rail].sel = (int)i; }});
-        }
+    // capa e descrição do jogo escolhido
+    float room = 760;
+    if (artFade > 0) {
+        Tex& art = pic(p.id + "_art"); float ax = 1216 - art.w, ay = 300 + (280 - art.h) / 2.f, slide = (1 - artFade) * 24;
+        if (art.w > 1) { box(ax + 8 + slide, ay + 10, art.w, art.h, {0, 0, 0, 255}, (int)(90 * artFade)); image(p.id + "_art", ax + slide, ay, art.w, art.h, artFade); room = ax - 396; }
+        soft(p.desc, 786, 588, 20, INK, false, 430, 0, artFade);
+    }
+    // jogos: o escolhido fica logo abaixo do console; os anteriores passam para cima dele
+    for (size_t i = 0; i < r.items.size(); i++) {
+        float d = i - r.pos, y, a, big = std::max(0.f, 1 - std::fabs(d));
+        if (d >= 1) { y = 478 + (d - 1) * 90; a = .82f; } else if (d >= 0) { y = 312 + d * 166; a = 1 - d * .18f; }
+        else if (d >= -1) { y = 312 + d * 248; a = std::fabs(2 * -d - 1) * (1 + d * .3f); } else { y = 64 + (d + 1) * 90; a = std::max(0.f, .7f + (d + 1)); }
+        if (y > 580) a *= std::max(0.f, 1 - (y - 580) / 80);
+        if (a <= .02f || y > 660) continue;
+        const Port& q = ports[r.items[i]]; bool on = (int)i == r.sel;
+        float h = 80 + 56 * big, w = h * .75f, x = CX - w / 2;
+        if (big > .5f) { int g = (int)(70 * (big * 2 - 1) * (.75f + .25f * std::sin(SDL_GetTicks() / 420.f))); for (int k = 1; k < 5; k++) box(x - k * 2, y - k * 2, w + k * 4, h + k * 4, INK, g / 4 + 4); }
+        image(q.id + "_min", x, y, w, h, a);
+        if (installed[q.id].present) { rbox(x + w - 20, y - 6, 26, 26, 13, OKC, (int)(255 * a)); for (int s = 0; s < 14; s++) box(x + w - 14 + s, y + 6 + (s < 5 ? s : 8 - s) , 2, 3.5f, BG, (int)(255 * a)); }
+        if (on && big > .6f) {
+            int size = width(q.title, 36, true) > room ? 27 : 36;
+            soft(q.title, 376, (int)y + 8 + (36 - size) / 2, size, INK, true, 0, 0, a);
+            soft(q.by, 376, (int)y + 56, 20, DIM, false, 0, 0, a);
+            badges(q, 376, (int)y + 92);
+        } else soft(q.title, 376, (int)(y + h / 2 - 16), 24, INK, false, 0, 0, a);
+        hits.push_back({{(int)x, (int)y, 440, (int)h}, [i, on] { if (on) { soundPlay(SND_OK); openDetail(); } else { rails[rail].sel = (int)i; soundPlay(SND_MOVE); } }});
+    }
     SDL_LockMutex(mtx); std::string msg = resultText; SDL_UnlockMutex(mtx);
-    if (!msg.empty()) put(msg, 64, 677, 20, resultOk ? OKC : HOT);
-    int e = hint("A", "Abrir", 1216); e = hint("X", "Buscar", e); e = hint("Y", "Capas", e);
-    if (!query.empty()) e = hint("B", "Limpar busca", e);
-    e = hint("L R", "Seção", e); hint("+", "Sair", e);
+    if (!msg.empty() && !typing) soft(msg, 48, 677, 20, resultOk ? OKC : HOT);
+    int e = hint("A", "Abrir", 1232); e = hint("X", "Buscar", e); e = hint("Y", "Capas", e);
+    if (!query.empty() && !typing) e = hint("B", "Limpar busca", e);
+    e = hint("−", soundMuted() ? "Ligar som" : "Som", e);
+    if (!keyboard) hint("+", "Sair", e);
+    if (typing) {
+        box(0, 0, 1280, 720, BG, 170); rbox(340, 280, 600, 130, 14, INK);
+        put("Buscar jogo", 372, 300, 22, BG, true); put(query + "|", 372, 344, 30, BG);
+    }
+}
+static void drawIntro() {
+    float t = (SDL_GetTicks() - introAt) / 1000.f;
+    if (t > 3.2f) { intro = false; return; }
+    scene(cur(), rails[rail]);
+    float dark = std::max(0.f, 1 - t / .9f), a = t < .7f ? 0 : t < 1.6f ? (t - .7f) / .9f : t > 2.6f ? std::max(0.f, 1 - (t - 2.6f) / .5f) : 1;
+    if (a > 0) { soft("Cais", 640, 286, 92, INK, true, 0, 1, a); soft("ports para Nintendo Switch", 640, 400, 24, DIM, false, 0, 1, a); }
+    if (dark > 0) box(0, 0, 1280, 720, {0, 0, 0, 255}, (int)(255 * dark));
 }
 static std::string mb(long long b) { char t[32]; snprintf(t, 32, b < 10000000 ? "%.1f MB" : "%.0f MB", b / 1048576.0); std::string s = t; std::replace(s.begin(), s.end(), '.', ','); return s; }
 static void drawDetail() {
     const Port p = cur(); Release r = release(p.id); Installed& in = installed[p.id];
-    background(p);
-    box(0, 0, 1280, 720, BG, 150);
+    scene(p, rails[rail]);
+    box(0, 0, 1280, 720, BG, 120);
     image(p.id + ".png", 64, 96, 330, 440);
     int x = 438, y = 88;
     y += put(p.title, x, y, 44, INK, true, 778) + 4;
@@ -440,8 +535,8 @@ static void drawDetail() {
         int v = g_progress;
         put(g_cancel ? "Cancelando" : stage, x, 556, 24, INK, true);
         put(std::to_string(v / 10) + "%", 1216, 556, 24, INK, true, 0, 2);
-        rbox(x, 594, 778, 16, 8, {92, 74, 67, 255});
-        if (v > 20) rbox(x, 594, 778.f * v / 1000, 16, 8, HOT);
+        rbox(x, 594, 778, 16, 8, INK, 50);
+        if (v > 20) rbox(x, 594, 778.f * v / 1000, 16, 8, INK);
         hint("B", "Cancelar", e);
     } else {
         std::string m = msg.empty() && r.done ? r.error : msg;
@@ -452,9 +547,9 @@ static void drawDetail() {
         int bx = x;
         for (size_t i = 0; i < b.size(); i++) {
             bool on = (int)i == button; int w = width(b[i].label, 24, true) + 52;
-            rbox(bx, 584, w, 56, 10, on ? HOT : SDL_Color{92, 74, 67, 255});
+            rbox(bx, 584, w, 56, 10, INK, on ? 255 : 46);
             put(b[i].label, bx + w / 2, 597, 24, on ? BG : INK, true, 0, 1);
-            int a = b[i].act; hits.push_back({{bx, 584, w, 56}, [i, a] { button = (int)i; act(a); }});
+            int a = b[i].act; hits.push_back({{bx, 584, w, 56}, [i, a] { button = (int)i; soundPlay(SND_OK); act(a); }});
             bx += w + 14;
         }
         if (!b.empty()) e = hint("A", "Escolher", e);
@@ -467,23 +562,24 @@ static void drawDetail() {
         rbox(300, 236, 680, 248, 14, INK);
         put("Remover " + p.title + "?", 340, 268, 30, BG, true, 600);
         put("Só os arquivos que o Cais instalou serão apagados. Saves e arquivos do jogo ficam.", 340, 316, 22, {80, 62, 56, 255}, false, 600);
-        rbox(340, 404, 210, 52, 10, HOT); put("A  Remover", 445, 416, 22, BG, true, 0, 1);
-        rbox(566, 404, 210, 52, 10, {92, 74, 67, 255}); put("B  Cancelar", 671, 416, 22, INK, true, 0, 1);
+        rbox(340, 404, 210, 52, 10, HOT); put(keyboard ? "Enter  Remover" : "A  Remover", 445, 416, 22, BG, true, 0, 1);
+        rbox(566, 404, 210, 52, 10, {92, 74, 67, 255}); put(keyboard ? "Esc  Cancelar" : "B  Cancelar", 671, 416, 22, INK, true, 0, 1);
         hits.push_back({{340, 404, 210, 52}, [] { press(A); }}); hits.push_back({{566, 404, 210, 52}, [] { press(B); }});
     }
 }
 static void frame() {
-    if (changed.exchange(false)) { std::string id = cur().id; keepAwake(false); rebuild();
-        if (cur().id != id) for (size_t i = 0; i < rails.size(); i++) for (size_t j = 0; j < rails[i].items.size(); j++) if (ports[rails[i].items[j]].id == id) { rail = (int)i; rails[i].sel = (int)j; } }
+    if (changed.exchange(false)) { std::string id = cur().id; keepAwake(false); rebuild(); railPos = -1; soundPlay(resultOk ? SND_DONE : SND_ERROR);
+        if (cur().id != id) for (size_t i = 0; i < rails.size(); i++) for (size_t j = 0; j < rails[i].items.size(); j++) if (ports[rails[i].items[j]].id == id) { rail = (int)i; rails[i].sel = (int)j; rails[i].pos = (float)j; } }
     SDL_LockMutex(mtx); std::vector<std::string> fresh; fresh.swap(coverNew); SDL_UnlockMutex(mtx);
-    for (auto& id : fresh) for (const char* k : {".png", "_bg.jpg", "_art"}) { auto i = pics.find(id + k); if (i != pics.end()) { SDL_DestroyTexture(i->second.t); pics.erase(i); } }
+    for (auto& id : fresh) for (const char* k : {".png", "_bg.jpg", "_art", "_min"}) { auto i = pics.find(id + k); if (i != pics.end()) { SDL_DestroyTexture(i->second.t); pics.erase(i); } }
     hits.clear();
     SDL_SetRenderDrawColor(ren, BG.r, BG.g, BG.b, 255); SDL_RenderClear(ren);
     if (ports.empty()) put("Não foi possível abrir o catálogo. Reinstale o Cais.", 64, 320, 28, INK, true);
-    else if (detail) drawDetail(); else drawHome();
+    else if (intro) drawIntro(); else if (detail) drawDetail(); else drawHome();
     trimTexts(); trimPics();
 }
 static void tap(int x, int y) {
+    if (intro) { intro = false; return; }
     SDL_Point pt{x, y};
     for (size_t i = hits.size(); i-- > 0;) if (SDL_PointInRect(&pt, &hits[i].r)) { auto f = hits[i].f; f(); return; }
 }
@@ -495,32 +591,45 @@ int main(int, char**) {
     bool touching = false; Uint32 repeatAt = 0;
 #else
     setvbuf(stdout, nullptr, _IONBF, 0);
+    keyboard = !getenv("CAIS_SCRIPT");
+#ifdef _WIN32
+    char* base = SDL_GetBasePath(); std::string home = base ? base : ""; SDL_free(base);
+    std::replace(home.begin(), home.end(), '\\', '/');
+    RES = home + "romfs"; ROOT = home + "cartao-sd";
+    _mkdir(ROOT.c_str());
+#else
+    RES = "romfs"; ROOT = ".";
+#endif
     if (getenv("CAIS_ROOT")) ROOT = getenv("CAIS_ROOT");
-    RES = getenv("CAIS_RES") ? getenv("CAIS_RES") : "romfs";
 #endif
     curl_global_init(CURL_GLOBAL_DEFAULT);
     SDL_Init(SDL_INIT_VIDEO); TTF_Init(); IMG_Init(IMG_INIT_PNG | IMG_INIT_JPG);
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");
-    SDL_Window* win = SDL_CreateWindow("Cais", 0, 0, 1280, 720, 0);
+    SDL_Window* win = SDL_CreateWindow("Cais", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 1280, 720, keyboard ? SDL_WINDOW_RESIZABLE : 0);
 #ifdef __SWITCH__
     ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
 #else
-    ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_SOFTWARE);
+    ren = keyboard ? SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC) : nullptr;
+    if (!ren) ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_SOFTWARE);
+    if (keyboard) SDL_RenderSetLogicalSize(ren, 1280, 720);
 #endif
     SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_BLEND);
     mtx = SDL_CreateMutex(); cond = SDL_CreateCond();
     SDL_Thread* th = SDL_CreateThreadWithStackSize(worker, "worker", 512 * 1024, nullptr);
     ports = loadCatalog(RES + "/catalog.json", railNames);
     if (!ports.empty()) { rebuild(); prepareCoverDir(ports); startCovers(ports); }
+    soundInit();
+    if (FILE* q = fopen((ROOT + "/config/cais/mudo").c_str(), "rb")) { fclose(q); soundMute(true); }
+    if (!ports.empty() && !getenv("CAIS_SCRIPT")) { intro = true; introAt = SDL_GetTicks(); soundPlay(SND_BOOT); }
 #ifdef __SWITCH__
     while (appletMainLoop() && running) {
         padUpdate(&pad);
         u64 d = padGetButtonsDown(&pad), h = padGetButtons(&pad); int k = 0;
-        const struct { u64 b; int k; } map[] = {{HidNpadButton_AnyUp, UP}, {HidNpadButton_AnyDown, DOWN}, {HidNpadButton_AnyLeft, LEFT}, {HidNpadButton_AnyRight, RIGHT}, {HidNpadButton_A, A}, {HidNpadButton_B, B}, {HidNpadButton_X, X}, {HidNpadButton_Y, Y}, {HidNpadButton_L, L}, {HidNpadButton_R, R}, {HidNpadButton_Plus, PLUS}};
+        const struct { u64 b; int k; } map[] = {{HidNpadButton_AnyUp, UP}, {HidNpadButton_AnyDown, DOWN}, {HidNpadButton_AnyLeft, LEFT}, {HidNpadButton_AnyRight, RIGHT}, {HidNpadButton_A, A}, {HidNpadButton_B, B}, {HidNpadButton_X, X}, {HidNpadButton_Y, Y}, {HidNpadButton_L, L}, {HidNpadButton_R, R}, {HidNpadButton_Plus, PLUS}, {HidNpadButton_Minus, MINUS}};
         for (auto& m : map) if (d & m.b) k |= m.k;
         Uint32 now = SDL_GetTicks();
         if (k) repeatAt = now + 380;
-        else if ((h & (HidNpadButton_AnyLeft | HidNpadButton_AnyRight)) && now > repeatAt) { k = h & HidNpadButton_AnyLeft ? LEFT : RIGHT; repeatAt = now + 110; }
+        else if ((h & (HidNpadButton_AnyLeft | HidNpadButton_AnyRight | HidNpadButton_AnyUp | HidNpadButton_AnyDown)) && now > repeatAt) { k = h & HidNpadButton_AnyLeft ? LEFT : h & HidNpadButton_AnyRight ? RIGHT : h & HidNpadButton_AnyUp ? UP : DOWN; repeatAt = now + 120; }
         HidTouchScreenState ts{}; hidGetTouchScreenStates(&ts, 1);
         if (!ports.empty()) { if (k) press(k); if (ts.count && !touching) tap(ts.touches[0].x, ts.touches[0].y); }
         else if (k & (PLUS | B)) running = false;
@@ -529,8 +638,41 @@ int main(int, char**) {
         frame(); SDL_RenderPresent(ren);
     }
 #else
+    // no computador: teclado, mouse ou controle
+    SDL_GameController* padc = nullptr;
+    if (keyboard) SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER);
+    while (keyboard && running) {
+        SDL_Event ev;
+        while (SDL_PollEvent(&ev)) {
+            int k = 0;
+            if (ev.type == SDL_QUIT) running = false;
+            else if (ev.type == SDL_CONTROLLERDEVICEADDED && !padc) padc = SDL_GameControllerOpen(ev.cdevice.which);
+            else if (ev.type == SDL_CONTROLLERBUTTONDOWN) {
+                static const std::map<int, int> m{{SDL_CONTROLLER_BUTTON_DPAD_UP, UP}, {SDL_CONTROLLER_BUTTON_DPAD_DOWN, DOWN}, {SDL_CONTROLLER_BUTTON_DPAD_LEFT, LEFT}, {SDL_CONTROLLER_BUTTON_DPAD_RIGHT, RIGHT}, {SDL_CONTROLLER_BUTTON_A, A}, {SDL_CONTROLLER_BUTTON_B, B}, {SDL_CONTROLLER_BUTTON_LEFTSHOULDER, L}, {SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, R}};
+                auto i = m.find(ev.cbutton.button); if (i != m.end()) k = i->second;
+            } else if (ev.type == SDL_TEXTINPUT && typing) { if (query.size() < 40) query += ev.text.text; }
+            else if (ev.type == SDL_MOUSEBUTTONDOWN && ev.button.button == SDL_BUTTON_LEFT && !typing && !ports.empty()) tap(ev.button.x, ev.button.y);
+            else if (ev.type == SDL_MOUSEBUTTONDOWN && ev.button.button == SDL_BUTTON_RIGHT) k = B;
+            else if (ev.type == SDL_MOUSEWHEEL && !detail && ev.wheel.y) k = ev.wheel.y > 0 ? UP : DOWN;
+            else if (ev.type == SDL_KEYDOWN) {
+                int c = ev.key.keysym.sym;
+                if (typing) {
+                    if (c == SDLK_BACKSPACE) while (!query.empty()) { unsigned char x = query.back(); query.pop_back(); if ((x & 0xC0) != 0x80) break; }
+                    if (c == SDLK_ESCAPE) query.clear();
+                    if (c == SDLK_ESCAPE || c == SDLK_RETURN || c == SDLK_KP_ENTER) { typing = false; SDL_StopTextInput(); runSearch(); }
+                    continue;
+                }
+                static const std::map<int, int> m{{SDLK_UP, UP}, {SDLK_DOWN, DOWN}, {SDLK_LEFT, LEFT}, {SDLK_RIGHT, RIGHT}, {SDLK_RETURN, A}, {SDLK_KP_ENTER, A}, {SDLK_SPACE, A}, {SDLK_ESCAPE, B}, {SDLK_BACKSPACE, B}, {SDLK_F5, Y}, {SDLK_m, MINUS}, {SDLK_q, L}, {SDLK_e, R}};
+                auto i = m.find(c); if (i != m.end() && (!ev.key.repeat || (i->second & (UP | DOWN | LEFT | RIGHT)))) k = i->second;
+                if (c == SDLK_F11 && !ev.key.repeat) SDL_SetWindowFullscreen(win, SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN_DESKTOP ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP);
+            } else if (ev.type == SDL_KEYUP && ev.key.keysym.sym == SDLK_f && !typing) k = X;  // ao soltar, para o F não entrar no texto
+            if (k && !typing && !ports.empty()) press(k);
+        }
+        frame(); SDL_RenderPresent(ren); SDL_Delay(2);
+    }
+    if (padc) SDL_GameControllerClose(padc);
     // roteiro de teste: "right,a,wait:1500,idle,tap:300:500,shot:x.bmp"
-    std::map<std::string, int> keys{{"up", UP}, {"down", DOWN}, {"left", LEFT}, {"right", RIGHT}, {"a", A}, {"b", B}, {"x", X}, {"y", Y}, {"l", L}, {"r", R}, {"plus", PLUS}};
+    std::map<std::string, int> keys{{"up", UP}, {"down", DOWN}, {"left", LEFT}, {"right", RIGHT}, {"a", A}, {"b", B}, {"x", X}, {"y", Y}, {"l", L}, {"r", R}, {"plus", PLUS}, {"minus", MINUS}};
     std::stringstream ss(getenv("CAIS_SCRIPT") ? getenv("CAIS_SCRIPT") : ""); std::string c;
     auto spin = [&](int n) { for (int i = 0; i < n; i++) { frame(); SDL_RenderPresent(ren); } };
     spin(2);
@@ -538,10 +680,11 @@ int main(int, char**) {
         if (keys.count(c)) press(keys[c]);
         else if (c.rfind("wait:", 0) == 0) SDL_Delay(atoi(c.c_str() + 5));
         else if (c == "idle") { Uint32 t = SDL_GetTicks(); while ((busy || !release(cur().id).done) && SDL_GetTicks() - t < 120000) SDL_Delay(50); }
+        else if (c == "intro") { intro = true; introAt = SDL_GetTicks() - 1700; }
         else if (c == "capas") { Uint32 t = SDL_GetTicks(); while (coverBusy && SDL_GetTicks() - t < 60000) SDL_Delay(50); }
         else if (c.rfind("tap:", 0) == 0) { int x, y; if (sscanf(c.c_str(), "tap:%d:%d", &x, &y) == 2) tap(x, y); }
         else if (c.rfind("shot:", 0) == 0) {
-            spin(40);
+            if (!intro) { spin(8); SDL_Delay(170); spin(40); }
             SDL_Surface* s = SDL_CreateRGBSurfaceWithFormat(0, 1280, 720, 32, SDL_PIXELFORMAT_ARGB8888);
             frame(); SDL_RenderReadPixels(ren, nullptr, SDL_PIXELFORMAT_ARGB8888, s->pixels, s->pitch); SDL_SaveBMP(s, c.c_str() + 5); SDL_FreeSurface(s);
         }
@@ -554,7 +697,7 @@ int main(int, char**) {
     coverStop = true;
     SDL_WaitThread(th, nullptr);
     if (coverThread) SDL_WaitThread(coverThread, nullptr);
-    keepAwake(false);
+    keepAwake(false); soundQuit();
     for (auto& i : texts) SDL_DestroyTexture(i.second.t);
     for (auto& i : pics) SDL_DestroyTexture(i.second.t);
     for (auto& f : fonts) if (f.second) TTF_CloseFont(f.second);

@@ -34,19 +34,57 @@ export const ports = [
  s2("ff","Fast Fusion",{desc:"Tem perfil pronto e não exige overclock. Ainda sem medições de fps.",need:"Render padrão de 960x540.\nGere o jogo a partir do seu dump, no app do Ounce2NX para PC.",c:["#1f3f77","#ff5d5d"],art:"ship"}),
  s2("mew","Mewgenics",{desc:"Perfil experimental, sem exigência de overclock. Ainda sem medições de fps.",need:"Render padrão de 1024x576.\nGere o jogo a partir do seu dump, no app do Ounce2NX para PC.",c:["#6b5a7a","#f1b9a5"],art:"cat"}),
 ];
+// Console de lançamento de cada jogo, na ordem do menu: nome|ícone|ano|cor
+const consoles=[
+ ["Nintendo 64|n64|1996|#1f5f4a",["soh","2ship","ghost","dock","pd"]],
+ ["GameCube|gc|2001|#4a3a86",["dusk","mkdd","acgc"]],
+ ["Game Boy Advance|gba|2001|#3a4fa0",["tmc"]],
+ ["Nintendo 3DS|n3ds|2011|#8c2f3f",["oot3d"]],
+ ["Switch 2|sw2|2025|#a8382c",["bananza","pokopia","mtf","ff","mew"]],
+ ["Mega Drive|md|1988|#2a4a6e",["s3air"]],
+ ["PlayStation 2|ps2|2000|#24408a",["gtasa"]],
+ ["Xbox 360|x360|2005|#4a7a2a",["unleashed"]],
+ ["PC|pc||#2f5a66",["hl2","fh2","orct2","nxe","ottd","2048"]],
+ ["Feitos por fãs|fas||#8a4a2a",["srb2","srb2k","smw","nzp"]],
+];
+for(const p of ports){const c=consoles.filter(c=>c[1].includes(p.id));if(c.length!==1)throw Error("console de "+p.id);p.series=p.rail;p.rail=c[0][0].split("|")[0]}
+const order=consoles.flatMap(c=>c[1]);
+ports.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
+// Ícones próprios, em uma cor só, caixa de 160x160
+const ic=(b,h="")=>`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="160"><rect width="160" height="160" fill="#fff"/><g fill="#000">${h}</g></mask><g fill="#fff" mask="url(#m)">${b}</g></svg>`;
+const ci=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`,re=(x,y,w,h,q=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}"/>`,pa=d=>`<path d="${d}"/>`;
+const icons={
+ n64:ic(pa("M14 62Q18 36 48 38Q80 28 112 38Q142 36 146 62L142 104Q138 122 126 120 116 118 114 100L108 84H96L92 126Q88 142 80 142 72 142 68 126L64 84H52L46 100Q44 118 34 120 22 122 18 104Z"),re(34,52,8,24,2)+re(26,60,24,8,2)+ci(80,72,10)+ci(110,70,6)+ci(122,58,6)+ci(126,74,5)),
+ gc:ic(re(26,46,108,88,12)+pa("M50 46V30Q50 20 60 20H100Q110 20 110 30V46H98V32H62V46Z"),ci(80,80,26)+re(38,116,20,8,4)+re(70,116,20,8,4)+re(102,116,20,8,4)),
+ gba:ic(pa("M22 46Q80 34 138 46 152 50 150 74L144 108Q140 122 124 122H36Q20 122 16 108L10 74Q8 50 22 46Z"),re(46,56,68,50,5)+re(26,68,6,20,1)+re(19,75,20,6,1)+ci(126,72,6)+ci(136,86,6)),
+ n3ds:ic(re(26,18,108,58,9)+re(26,82,108,60,9),re(42,28,76,38,3)+re(54,92,52,38,3)+ci(40,102,7)+ci(120,102,4)+ci(120,118,4)),
+ sw2:ic(re(10,44,28,74,13)+re(42,44,76,74,5)+re(122,44,28,74,13),re(49,52,62,58,3)+ci(24,64,7)+ci(136,94,7)+ci(24,92,3)+ci(136,66,3)),
+ md:ic(pa("M14 62Q80 30 146 62V104Q146 120 130 120H30Q14 120 14 104Z"),ci(80,78,26)+re(28,102,26,7,3)+re(106,102,26,7,3)),
+ ps2:ic(re(50,14,44,124,4)+re(98,28,16,110,3)+re(38,140,88,8,3),re(58,28,28,5,2)+re(58,42,28,5,2)+re(58,56,28,5,2)+ci(72,122,5)),
+ x360:ic(pa("M46 14Q80 22 114 14 104 80 114 146 80 138 46 146 56 80 46 14Z"),re(76,26,8,62,4)+ci(80,116,13)),
+ pc:ic(re(14,24,132,86,9)+re(68,110,24,20)+re(44,128,72,10,5),re(24,34,112,66,3)),
+ fas:ic(pa("M80 138Q14 92 14 56 14 26 44 24 68 24 80 48 92 24 116 24 146 26 146 56 146 92 80 138Z")),
+ inst:ic(pa("M36 14H98L126 42V134Q126 146 114 146H46Q34 146 34 134V16Z"),re(50,26,9,24,2)+re(66,26,9,24,2)+re(82,26,9,24,2)+pa("M72 68H88V96H104L80 122 56 96H72Z")),
+ busca:ic(pa("M104 92 146 132 132 146 92 104Z")+ci(66,66,50),ci(66,66,34)),
+};
 // Capas originais: só os endereços. O app baixa para o cartão SD; nenhuma imagem fica no repositório.
 const lr=(s,n)=>"https://raw.githubusercontent.com/libretro-thumbnails/"+s+"/HEAD/Named_Boxarts/"+encodeURIComponent(n)+".png";
 const st=n=>"https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/"+n+"/library_600x900.jpg";
 const hb=n=>"https://switch.cdn.fortheusers.org/packages/"+n+"/icon.png";
+const wk=n=>"https://upload.wikimedia.org/wikipedia/"+n;
+const gh=n=>"https://raw.githubusercontent.com/"+n;
 const N64="Nintendo_-_Nintendo_64",GC="Nintendo_-_GameCube";
 const covers={
  soh:lr(N64,"Legend of Zelda, The - Ocarina of Time (USA)"),"2ship":lr(N64,"Legend of Zelda, The - Majora's Mask (USA)"),
  oot3d:lr("Nintendo_-_Nintendo_3DS","Legend of Zelda, The - Ocarina of Time 3D (USA) (En,Fr,Es)"),dusk:lr(GC,"Legend of Zelda, The - Twilight Princess (USA)"),
  tmc:lr("Nintendo_-_Game_Boy_Advance","Legend of Zelda, The - The Minish Cap (USA)"),mkdd:lr(GC,"Mario Kart - Double Dash!! (USA)"),acgc:lr(GC,"Animal Crossing (USA)"),
- ghost:lr(N64,"Super Mario 64 (USA)"),dock:lr(N64,"Banjo-Kazooie (USA)"),pd:lr(N64,"Perfect Dark (USA)"),unleashed:lr("Nintendo_-_Wii","Sonic Unleashed (USA)"),
+ ghost:lr(N64,"Super Mario 64 (USA)"),dock:lr(N64,"Banjo-Kazooie (USA)"),pd:lr(N64,"Perfect Dark (USA)"),unleashed:wk("en/a/a0/Sonic_unleashed_boxart.jpg"),
  s3air:lr("Sega_-_Mega_Drive_-_Genesis","Sonic The Hedgehog 3 (USA)"),fh2:lr("DOS","Heroes of Might and Magic II (Deluxe Edition)"),
  hl2:st(220),gtasa:st(12120),orct2:st(285330),ottd:st(1536610),mew:st(686060),srb2:hb("sonicroboblast2"),srb2k:hb("SRB2Kart"),
+ bananza:wk("en/0/01/Donkey_Kong_Bananza_updated_box_art.png"),pokopia:wk("en/6/6a/Pok%C3%A9mon_Pokopia_box_art.png"),mtf:wk("en/thumb/1/1a/MarioTennisFever.webp/330px-MarioTennisFever.webp.png"),ff:wk("en/0/03/FAST_Fusion.jpg"),
+ nxe:wk("en/8/83/Cave_Story_title_screen.png"),nzp:hb("NaziZombiesPortable"),smw:gh("mmatyas/supermariowar/HEAD/docs/gfx/docs/splash.png"),"2048":gh("gabrielecirulli/2048/HEAD/meta/apple-touch-startup-image-640x920.png"),
 };
+for(const p of ports)if(!covers[p.id])throw Error("port sem capa: "+p.id);
 for(const id in covers)if(!ports.some(p=>p.id===id))throw Error("capa sem port: "+id);
 // ---------- desenhos originais, em uma caixa de 400x400 ----------
 const P=(d,f,x="")=>`<path d="${d}" fill="${f}" ${x}/>`, C=(x,y,r,f,e="")=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`, R=(x,y,w,h,f,r=0,e="")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${e}/>`;
@@ -91,7 +129,8 @@ for(const p of ports){
   fs.writeFileSync(`build/svg/${p.id}_bg.svg`,`<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"><defs><linearGradient id="l"><stop offset="0" stop-color="#15100f" stop-opacity=".86"/><stop offset=".45" stop-color="#15100f" stop-opacity=".5"/><stop offset=".75" stop-color="#15100f" stop-opacity="0"/></linearGradient><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#15100f" stop-opacity="0"/><stop offset=".62" stop-color="#15100f"/></linearGradient></defs>${R(0,0,1280,720,a)}${C(1000,190,360,b,"opacity='.16'")}<g transform="translate(780 -20) scale(1.1)">${m}</g>${R(0,0,1280,720,"url(#l)")}${R(0,0,1280,720,"url(#b)")}</svg>`);
 }
 fs.writeFileSync("build/svg/_sombra.svg",`<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><defs><linearGradient id="l"><stop offset="0" stop-color="#15100f" stop-opacity=".9"/><stop offset=".5" stop-color="#15100f" stop-opacity=".6"/><stop offset=".85" stop-color="#15100f" stop-opacity="0"/></linearGradient><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#15100f" stop-opacity="0"/><stop offset=".62" stop-color="#15100f"/></linearGradient></defs>${R(0,0,1280,720,"url(#l)")}${R(0,0,1280,720,"url(#b)")}</svg>`);
+for(const k in icons)fs.writeFileSync(`build/svg/c_${k}.svg`,icons[k]);
 fs.writeFileSync("build/svg/icon.svg",`<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">${R(0,0,256,256,"#ff5a3c")}${C(190,70,34,"#ffd98a")}${P("M0 176Q32 156 64 176T128 176 192 176 256 176V256H0Z","#1b4a52")}${P("M0 204Q32 186 64 204T128 204 192 204 256 204V256H0Z","#123338")}${R(26,140,160,24,"#5a2a1c",4)}${R(44,160,18,70,"#3c1a11")}${R(146,160,18,70,"#3c1a11")}${P("M78 140V92H66Q58 92 58 82T66 72H138Q146 72 146 82T138 92H126V140Z","#fff6e6")}${P("M102 72H138Q146 72 146 82T138 92H126V140H102Z","rgba(0,0,0,.14)")}</svg>`);
 const out=ports.map(({c,art,...p})=>({...p,color:c[0],accent:c[1],...(covers[p.id]&&{cover:covers[p.id]})}));
-fs.writeFileSync("romfs/catalog.json",JSON.stringify({version:1,rails:["Zelda","Nintendo","Sonic","Livres","PC","Switch 2"],ports:out},null,1));
+fs.writeFileSync("romfs/catalog.json",JSON.stringify({version:1,rails:consoles.map(c=>c[0]),ports:out},null,1));
 console.log(out.length,"ports");
