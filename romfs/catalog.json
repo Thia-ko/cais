@@ -236,7 +236,7 @@
    "need": "Gere o jogo a partir do seu dump, no app do Ounce2NX para PC. O Cais não baixa este jogo.",
    "series": "Switch 2",
    "clocks": "1581|614|1600",
-   "perf": "Quadros|20 a 30 fps no OLED, só na bateria\nOverclock|Necessário\nsys-clk|CPU 1581, GPU 614, RAM 1600\nRender|768x432\nAjustes|Sombras Off, Level of detail Lower\nSe cair muito|Level of detail Lowest e render 640x360",
+   "perf": "Na bateria|20 a 30 fps\nNo carregador|30 fps na maior parte do tempo, com a trava de 20 fps desligada\nTemperatura no carregador|SOC 43 °C, placa 58 °C, carcaça 46 °C (medido no OLED)\nOverclock|Necessário\nsys-clk|CPU 1581, GPU 614, RAM 1600\nRender|768x432\nAjustes|Sombras Off, Level of detail Lower\nSe cair muito|Level of detail Lowest e render 640x360",
    "color": "#8a4b1c",
    "accent": "#ffd23f",
    "cover": "https://upload.wikimedia.org/wikipedia/en/0/01/Donkey_Kong_Bananza_updated_box_art.png"

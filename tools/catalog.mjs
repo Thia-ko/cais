@@ -27,7 +27,7 @@ export const ports = [
  g("gtasa","GTA: San Andreas","PC","NaGaa95/gtasa_nx","gtasa_nx.nro",{by:"NaGaa95",dest:"/switch/gtasa",nro:"/switch/gtasa/gtasa_nx.nro",full:true,desc:"A versão de celular adaptada para o Switch.",need:"Os arquivos do seu jogo de Android em /switch/gtasa. Veja o guia no GitHub do port.",c:["#a8452c","#f6b95b"],art:"palms"}),
  h("fh2","Heroes of Might and Magic II","PC","fheroes2","/switch/fheroes2/fheroes2.nro",{by:"fheroes2",desc:"Estratégia por turnos com motor novo e suporte a toque.",need:"As pastas ANIM, DATA, MAPS e MUSIC do seu jogo em /switch/fheroes2.",c:["#6d2f2f","#e2b75a"],art:"castle"}),
  h("orct2","RollerCoaster Tycoon 2","PC","openrct2","/switch/openrct2/openrct2.nro",{by:"rsn8887",desc:"Monte o parque e as montanhas-russas com o motor aberto OpenRCT2.",need:"Os arquivos do RollerCoaster Tycoon 2 original.",c:["#2a7f62","#f25f5c"],art:"coaster"}),
- s2("bananza","Donkey Kong Bananza",{oc:true,desc:"Experimental no Switch 1 e exige overclock. No OLED, só na bateria, fica entre 20 e 30 fps.",need:"sys-clk na bateria: CPU 1581, GPU 614, RAM 1600.\nRender 768x432, sombras Off, Level of detail Lower.\nSe cair muito: Level of detail Lowest e render 640x360.",c:["#8a4b1c","#ffd23f"],art:"bananas"}),
+ s2("bananza","Donkey Kong Bananza",{oc:true,desc:"Experimental no Switch 1 e exige overclock.",need:"sys-clk na bateria: CPU 1581, GPU 614, RAM 1600.\nRender 768x432, sombras Off, Level of detail Lower.\nSe cair muito: Level of detail Lowest e render 640x360.",c:["#8a4b1c","#ffd23f"],art:"bananas"}),
  s2("pokopia","Pokopia",{desc:"Roda a 30 fps, com quedas em áreas cheias. Não exige overclock.",need:"Render padrão de 960x540.\nGere o jogo a partir do seu dump, no app do Ounce2NX para PC.",c:["#4d8f7b","#f5a9b8"],art:"sprout"}),
  s2("mtf","Mario Tennis Fever",{desc:"Roda bem a 30 fps sem overclock.",need:"Render padrão de 960x540.\nGere o jogo a partir do seu dump, no app do Ounce2NX para PC.",c:["#c8402f","#d8e84a"],art:"ball"}),
  s2("ff","Fast Fusion",{desc:"Tem perfil pronto e não exige overclock. Ainda sem medições de fps.",need:"Render padrão de 960x540.\nGere o jogo a partir do seu dump, no app do Ounce2NX para PC.",c:["#1f3f77","#ff5d5d"],art:"ship"}),
@@ -59,7 +59,7 @@ const texts={
 };
 const s2perf=(fps,render,oc="Não precisa")=>["Quadros|"+fps,"Overclock|"+oc,"Render|"+render];
 const perf={
- bananza:["Quadros|20 a 30 fps no OLED, só na bateria","Overclock|Necessário","sys-clk|CPU 1581, GPU 614, RAM 1600","Render|768x432","Ajustes|Sombras Off, Level of detail Lower","Se cair muito|Level of detail Lowest e render 640x360"],
+ bananza:["Na bateria|20 a 30 fps","No carregador|30 fps na maior parte do tempo, com a trava de 20 fps desligada","Temperatura no carregador|SOC 43 °C, placa 58 °C, carcaça 46 °C (medido no OLED)","Overclock|Necessário","sys-clk|CPU 1581, GPU 614, RAM 1600","Render|768x432","Ajustes|Sombras Off, Level of detail Lower","Se cair muito|Level of detail Lowest e render 640x360"],
  pokopia:s2perf("30 fps, com quedas em áreas cheias","960x540"),mtf:s2perf("30 fps","960x540"),
  ff:s2perf("Ainda sem medições","960x540"),mew:s2perf("Ainda sem medições","1024x576"),
  dusk:["Quadros|30 fps constantes, segundo o autor","Resolução|720p no portátil"],
