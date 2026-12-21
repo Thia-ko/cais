@@ -18,7 +18,7 @@ nro)
   ARCH="-march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE"
   for s in core main; do aarch64-none-elf-g++ $ARCH -std=gnu++17 -O2 -ffunction-sections -Wall -D__SWITCH__ -I/opt/devkitpro/libnx/include -I/opt/devkitpro/portlibs/switch/include $($PC --cflags sdl2 SDL2_ttf SDL2_image libcurl jansson minizip) -c source/$s.cpp -o build/$s.o & done; wait
   aarch64-none-elf-g++ -specs=/opt/devkitpro/libnx/switch.specs $ARCH build/core.o build/main.o -o build/Cais.elf -L/opt/devkitpro/libnx/lib -L/opt/devkitpro/portlibs/switch/lib -Wl,--gc-sections $($PC --static --libs SDL2_ttf SDL2_image sdl2 libcurl jansson minizip) -lmbedtls -lmbedx509 -lmbedcrypto -lnx
-  nacptool --create "Cais" "Cais" "0.1.0" build/Cais.nacp
+  nacptool --create "Cais" "Cais" "0.1.1" build/Cais.nacp
   elf2nro build/Cais.elf build/Cais.nro --icon=icon.jpg --nacp=build/Cais.nacp --romfsdir=romfs
   ls -l build/Cais.nro ;;
 esac

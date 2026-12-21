@@ -304,6 +304,21 @@ std::string installPort(const Port& p, const Release& r, const Stage& stage) {
     if (!files.empty() && !writeRecord(p, r.version, files, !err.empty()) && err.empty()) err = "O port foi instalado, mas o registro não pôde ser salvo.";
     return err;
 }
+std::string coverDir() { return ROOT + BASE + "/capas"; }
+void prepareCoverDir(const std::vector<Port>& ports) {
+    std::string path = coverDir() + "/LEIA-ME.txt";
+    if (!mkdirs(path)) return;
+    std::string t = "Coloque aqui as suas capas, em PNG ou JPG, com o nome da lista abaixo.\r\n"
+                    "Exemplo: soh.png troca a capa de Ocarina of Time.\r\n"
+                    "Para trocar também a imagem grande do topo, use o nome com _fundo: soh_fundo.png\r\n"
+                    "Capa: em pé, 3:4, de 360x480 ou maior. Fundo: deitado, 1280x720 ou maior.\r\n"
+                    "Cada imagem pode ter até 8 MB. No Cais, aperte Y para recarregar.\r\n\r\n";
+    for (auto& p : ports) t += p.id + "  =  " + p.title + "\r\n";
+    std::string old; char b[1024]; size_t n;
+    if (FILE* f = fopen(path.c_str(), "rb")) { while ((n = fread(b, 1, sizeof b, f)) > 0) old.append(b, n); fclose(f); }
+    if (old == t) return;
+    if (FILE* f = fopen(path.c_str(), "wb")) { fwrite(t.data(), 1, t.size(), f); fclose(f); }
+}
 std::string removePort(const Port& p) {
     Installed in = readInstalled(p);
     if (!in.tracked) return "Este port não foi instalado pelo Cais.";

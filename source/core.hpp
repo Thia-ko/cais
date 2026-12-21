@@ -33,6 +33,8 @@ Release resolveRelease(const Port& p);
 std::string installPort(const Port& p, const Release& r, const Stage& stage);  // "" = sucesso
 std::string removePort(const Port& p);
 Installed readInstalled(const Port& p);
+std::string coverDir();                    // pasta das capas do usuário
+void prepareCoverDir(const std::vector<Port>& ports);
 bool wildcard(const char* pat, const char* s);
 // Caminho relativo seguro para um item do zip; vazio = ignorar; false = pacote recusado.
 bool mapEntry(const Port& p, std::string name, std::string& out);

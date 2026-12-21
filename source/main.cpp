@@ -8,6 +8,7 @@
 #include <curl/curl.h>
 #include <deque>
 #include <sstream>
+#include <sys/stat.h>
 #ifdef __SWITCH__
 #include <switch.h>
 #endif
@@ -65,11 +66,50 @@ static void rbox(float x, float y, float w, float h, float r, SDL_Color c, int a
         box(x + d, y + h - 1 - i, w - 2 * d, 1, c, a);
     }
 }
+// Imagem do usuário em /config/cais/capas, cortada no centro e reduzida para w x h.
+static SDL_Texture* userArt(const std::string& name, int w, int h, bool shade) {
+    for (const char* ext : {".png", ".jpg", ".jpeg"}) {
+        std::string path = coverDir() + "/" + name + ext;
+        struct stat st;
+        if (stat(path.c_str(), &st) || st.st_size > (8 << 20)) continue;
+        SDL_Surface* raw = IMG_Load(path.c_str());
+        if (!raw) continue;
+        SDL_Surface* in = SDL_ConvertSurfaceFormat(raw, SDL_PIXELFORMAT_ARGB8888, 0);
+        SDL_FreeSurface(raw);
+        if (!in) continue;
+        SDL_Surface* out = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_ARGB8888);
+        SDL_Texture* t = nullptr;
+        if (out) {
+            SDL_Rect c{0, 0, in->w, in->h};
+            if ((long long)in->w * h > (long long)in->h * w) { c.w = std::max(1, (int)((long long)in->h * w / h)); c.x = (in->w - c.w) / 2; }
+            else { c.h = std::max(1, (int)((long long)in->w * h / w)); c.y = (in->h - c.h) / 2; }
+            SDL_FillRect(out, nullptr, SDL_MapRGB(out->format, BG.r, BG.g, BG.b));
+            // reduz pela metade até chegar perto do tamanho final, para não serrilhar
+            while (c.w > w * 2 && c.h > h * 2) {
+                SDL_Surface* half = SDL_CreateRGBSurfaceWithFormat(0, c.w / 2, c.h / 2, 32, SDL_PIXELFORMAT_ARGB8888);
+                if (!half) break;
+                SDL_SetSurfaceBlendMode(in, SDL_BLENDMODE_NONE);
+                SDL_SoftStretchLinear(in, &c, half, nullptr);
+                SDL_FreeSurface(in); in = half; c = {0, 0, in->w, in->h};
+            }
+            SDL_Surface* fit = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_ARGB8888);
+            if (fit) { SDL_SoftStretchLinear(in, &c, fit, nullptr); SDL_SetSurfaceBlendMode(fit, SDL_BLENDMODE_BLEND); SDL_BlitSurface(fit, nullptr, out, nullptr); SDL_FreeSurface(fit); }
+            if (shade) if (SDL_Surface* s = IMG_Load((RES + "/art/_sombra.png").c_str())) { SDL_BlitSurface(s, nullptr, out, nullptr); SDL_FreeSurface(s); }
+            t = SDL_CreateTextureFromSurface(ren, out);
+            SDL_FreeSurface(out);
+        }
+        SDL_FreeSurface(in);
+        if (t) return t;
+    }
+    return nullptr;
+}
 static Tex& pic(const std::string& file) {
     Tex& t = pics[file];
     t.used = SDL_GetTicks();
     if (!t.t) {
-        t.t = IMG_LoadTexture(ren, (RES + "/art/" + file).c_str());
+        size_t bg = file.find("_bg.");
+        t.t = bg != std::string::npos ? userArt(file.substr(0, bg) + "_fundo", 1280, 720, true) : userArt(file.substr(0, file.rfind('.')), 360, 480, false);
+        if (!t.t) t.t = IMG_LoadTexture(ren, (RES + "/art/" + file).c_str());
         if (t.t) SDL_QueryTexture(t.t, nullptr, nullptr, &t.w, &t.h);
         else { t.t = SDL_CreateTexture(ren, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_STATIC, 1, 1); Uint32 p = 0x3a2c28ff; SDL_UpdateTexture(t.t, nullptr, &p, 4); }
     }
@@ -231,6 +271,11 @@ static void press(int k) {
     if ((k & (UP | L)) && rail > 0) rail--;
     else if ((k & (DOWN | R)) && rail + 1 < (int)rails.size()) rail++;
     if (k & X) search();
+    if (k & Y) {
+        for (auto& i : pics) SDL_DestroyTexture(i.second.t);
+        pics.clear(); prepareCoverDir(ports);
+        SDL_LockMutex(mtx); resultText = "Capas recarregadas de /config/cais/capas"; resultOk = true; SDL_UnlockMutex(mtx);
+    }
     if ((k & B) && !query.empty()) { query.clear(); rebuild(); }
     if (k & A) openDetail();
     if (k & PLUS) running = false;
@@ -297,8 +342,8 @@ static void drawHome() {
             hits.push_back({{(int)cx, (int)cy, (int)w, (int)h}, [i, on] { if (on) openDetail(); else rails[rail].sel = (int)i; }});
         }
     SDL_LockMutex(mtx); std::string msg = resultText; SDL_UnlockMutex(mtx);
-    if (!msg.empty()) put(msg, 64, 677, 20, HOT);
-    int e = hint("A", "Abrir", 1216); e = hint("X", "Buscar", e);
+    if (!msg.empty()) put(msg, 64, 677, 20, resultOk ? OKC : HOT);
+    int e = hint("A", "Abrir", 1216); e = hint("X", "Buscar", e); e = hint("Y", "Capas", e);
     if (!query.empty()) e = hint("B", "Limpar busca", e);
     e = hint("L R", "Seção", e); hint("+", "Sair", e);
 }
@@ -394,12 +439,12 @@ int main(int, char**) {
     mtx = SDL_CreateMutex(); cond = SDL_CreateCond();
     SDL_Thread* th = SDL_CreateThreadWithStackSize(worker, "worker", 512 * 1024, nullptr);
     ports = loadCatalog(RES + "/catalog.json", railNames);
-    if (!ports.empty()) rebuild();
+    if (!ports.empty()) { rebuild(); prepareCoverDir(ports); }
 #ifdef __SWITCH__
     while (appletMainLoop() && running) {
         padUpdate(&pad);
         u64 d = padGetButtonsDown(&pad), h = padGetButtons(&pad); int k = 0;
-        const struct { u64 b; int k; } map[] = {{HidNpadButton_AnyUp, UP}, {HidNpadButton_AnyDown, DOWN}, {HidNpadButton_AnyLeft, LEFT}, {HidNpadButton_AnyRight, RIGHT}, {HidNpadButton_A, A}, {HidNpadButton_B, B}, {HidNpadButton_X, X}, {HidNpadButton_L, L}, {HidNpadButton_R, R}, {HidNpadButton_Plus, PLUS}};
+        const struct { u64 b; int k; } map[] = {{HidNpadButton_AnyUp, UP}, {HidNpadButton_AnyDown, DOWN}, {HidNpadButton_AnyLeft, LEFT}, {HidNpadButton_AnyRight, RIGHT}, {HidNpadButton_A, A}, {HidNpadButton_B, B}, {HidNpadButton_X, X}, {HidNpadButton_Y, Y}, {HidNpadButton_L, L}, {HidNpadButton_R, R}, {HidNpadButton_Plus, PLUS}};
         for (auto& m : map) if (d & m.b) k |= m.k;
         Uint32 now = SDL_GetTicks();
         if (k) repeatAt = now + 380;
@@ -413,7 +458,7 @@ int main(int, char**) {
     }
 #else
     // roteiro de teste: "right,a,wait:1500,idle,tap:300:500,shot:x.bmp"
-    std::map<std::string, int> keys{{"up", UP}, {"down", DOWN}, {"left", LEFT}, {"right", RIGHT}, {"a", A}, {"b", B}, {"x", X}, {"l", L}, {"r", R}, {"plus", PLUS}};
+    std::map<std::string, int> keys{{"up", UP}, {"down", DOWN}, {"left", LEFT}, {"right", RIGHT}, {"a", A}, {"b", B}, {"x", X}, {"y", Y}, {"l", L}, {"r", R}, {"plus", PLUS}};
     std::stringstream ss(getenv("CAIS_SCRIPT") ? getenv("CAIS_SCRIPT") : ""); std::string c;
     auto spin = [&](int n) { for (int i = 0; i < n; i++) { frame(); SDL_RenderPresent(ren); } };
     spin(2);

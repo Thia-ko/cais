@@ -6,6 +6,9 @@ Catálogo de ports para Nintendo Switch com Atmosphère. Baixa cada port do repo
 - Adicionar um port: edite `tools/catalog.mjs`, rode `node tools/catalog.mjs`, `./run.sh art` e `./run.sh nro`.
 - Testes: `tools/core-test.sh` e `tools/ui-test.sh`, dentro do contêiner de `docker/Dockerfile`.
 
+## Usar as suas capas
+Coloque imagens PNG ou JPG em `/config/cais/capas`, com o nome do port: `soh.png` troca a capa e `soh_fundo.png` troca a imagem do topo. O arquivo `LEIA-ME.txt` dessa pasta lista todos os nomes. No Cais, aperte **Y** para recarregar.
+
 O registro do que foi instalado fica em `/config/cais`. Fonte: Figtree (SIL OFL). As capas são desenhos originais.
 
 Versão inicial: testada no PC com um cartão SD simulado, ainda não em um console real.
