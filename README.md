@@ -12,6 +12,15 @@ Os jogos ficam separados pelo console em que saíram: esquerda e direita trocam 
 ## Ver no computador
 `docker build -t cais-win -f docker/windows.Dockerfile docker` e depois `./run.sh win` geram `build/Cais-Windows/Cais.exe`. Teclas: setas, Enter, Esc, O (opções), F (buscar), F5 (capas), M (som) e F11 (tela cheia). Os downloads vão para a pasta `cartao-sd`, ao lado do programa.
 
+## Favoritos
+A primeira aba mostra os ports mais baixados pela comunidade: a soma dos downloads da versão de Switch nos lançamentos do GitHub e o contador da Homebrew App Store. Os números são do dia em que a versão do Cais foi feita (`node tools/downloads.mjs` atualiza). Guias do Ounce2NX ficam de fora, porque contariam o conversor e não o jogo.
+
+## Remover e saves
+Ao remover um port, dá para **manter dados** (saves, configurações e os arquivos do seu jogo ficam) ou **apagar tudo** (a pasta do port inteira, só se não houver outro app nela). A aba **Saves** lista os ports com saves na pasta deles (arquivos com "sav" no nome ou extensão de save) e faz cópias em `/config/cais/saves`. Antes de restaurar, o Cais guarda uma cópia dos saves atuais.
+
+## Atalho na tela inicial
+O Cais abre os ports sem ocupar a tela inicial. Para ter um ícone lá, use a opção de instalar forwarder do Sphaira.
+
 ## Ports já instalados
 O Cais procura em `/switch` (até duas pastas abaixo) os ports instalados por outros apps, pelo nome do arquivo ou pelo nome gravado no .nro. Esses aparecem como instalados e abrem pelo Cais, mas ele não os atualiza nem apaga.
 

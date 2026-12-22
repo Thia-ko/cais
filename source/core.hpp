@@ -7,6 +7,7 @@
 
 struct Port {
     std::string id, title, rail, kind, by, desc, need, repo, tag, asset, name, dest, rename, nro, color, accent, cover, series, perf, gfx, clocks;
+    long long downloads = 0;
     int strip = 0;
     bool full = false, ready = false, oc = false;
 };
@@ -33,7 +34,12 @@ using Stage = std::function<void(const std::string&)>;
 std::vector<Port> loadCatalog(const std::string& path, std::vector<std::string>& rails);
 Release resolveRelease(const Port& p);
 std::string installPort(const Port& p, const Release& r, const Stage& stage);  // "" = sucesso
-std::string removePort(const Port& p);
+std::string removePort(const Port& p, const std::string& at, bool keepData);
+struct SaveFile { std::string rel; long long size = 0; long long when = 0; };
+std::vector<SaveFile> findSaves(const Port& p, const std::string& at);
+std::vector<std::string> saveBackups(const std::string& id);  // mais nova primeiro
+std::string backupSaves(const Port& p, const std::string& at, std::string* name = nullptr);
+std::string restoreSaves(const Port& p, const std::string& at, const std::string& backup);
 Installed readInstalled(const Port& p);
 std::string coverDir();                    // pasta das capas do usuário
 std::string coverCache(const std::string& id);  // capa baixada da internet

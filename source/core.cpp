@@ -69,7 +69,7 @@ std::vector<Port> loadCatalog(const std::string& path, std::vector<std::string>&
         p.id = str(v, "id"); p.title = str(v, "title"); p.rail = str(v, "rail"); p.kind = str(v, "kind");
         p.by = str(v, "by"); p.desc = str(v, "desc"); p.need = str(v, "need"); p.repo = str(v, "repo");
         p.tag = str(v, "tag"); p.asset = str(v, "asset"); p.name = str(v, "name"); p.dest = str(v, "dest");
-        p.rename = str(v, "rename"); p.nro = str(v, "nro"); p.color = str(v, "color"); p.accent = str(v, "accent"); p.cover = str(v, "cover"); p.series = str(v, "series"); p.perf = str(v, "perf"); p.clocks = str(v, "clocks");
+        p.rename = str(v, "rename"); p.nro = str(v, "nro"); p.color = str(v, "color"); p.accent = str(v, "accent"); p.cover = str(v, "cover"); p.series = str(v, "series"); p.perf = str(v, "perf"); p.clocks = str(v, "clocks"); p.downloads = (long long)json_integer_value(json_object_get(v, "downloads"));
         if (json_t* g = json_object_get(v, "gfx")) { char* d = json_dumps(g, JSON_COMPACT); if (d) { p.gfx = d; free(d); } }
         p.strip = (int)json_integer_value(json_object_get(v, "strip"));
         p.full = json_is_true(json_object_get(v, "full"));
@@ -476,9 +476,55 @@ std::string applyGfx(const Port& p, const std::string& nroAt, int preset) {
     json_decref(cfg); json_decref(list);
     return err;
 }
-std::string removePort(const Port& p) {
+// ---------------------------------------------------------------- remover e saves
+static bool folderOk(const std::string& d) {  // só subpastas de /switch, nunca a própria nem a do Cais
+    if (d.size() < 9 || d.rfind("/switch/", 0) != 0 || !safeRel(d.substr(1))) return false;
+    std::string top = d.substr(8, d.find('/', 8) == std::string::npos ? std::string::npos : d.find('/', 8) - 8);
+    return !top.empty() && strcasecmp(top.c_str(), "Cais");
+}
+static void listTree(const std::string& rel, int depth, std::vector<std::string>& files) {
+    DIR* d = opendir((ROOT + rel).c_str());
+    if (!d) return;
+    while (dirent* e = readdir(d)) {
+        std::string n = e->d_name;
+        if (n == "." || n == "..") continue;
+        std::string r = rel + "/" + n;
+        if (isDir(ROOT + r)) { if (depth < 8) listTree(r, depth + 1, files); } else files.push_back(r);
+    }
+    closedir(d);
+}
+static bool rmTree(const std::string& rel) {
+    std::vector<std::string> files; listTree(rel, 0, files);
+    bool ok = true;
+    for (auto& f : files) if (remove((ROOT + f).c_str())) ok = false;
+    std::function<void(const std::string&)> dirs = [&](const std::string& r) {
+        DIR* d = opendir((ROOT + r).c_str()); if (!d) return;
+        std::vector<std::string> sub;
+        while (dirent* e = readdir(d)) { std::string n = e->d_name; if (n != "." && n != ".." && isDir(ROOT + r + "/" + n)) sub.push_back(r + "/" + n); }
+        closedir(d);
+        for (auto& s : sub) dirs(s);
+        rmdir((ROOT + r).c_str());
+    };
+    dirs(rel);
+    return ok && !exists(ROOT + rel);
+}
+static std::string folderOf(const std::string& at) { return at.substr(0, at.rfind('/')); }
+// A pasta só é apagada inteira se não tiver outro app dentro
+static bool otherApps(const std::string& folder, const std::string& at) {
+    std::vector<std::string> files; listTree(folder, 0, files);
+    for (auto& f : files) if (f.size() > 4 && !strcasecmp(f.c_str() + f.size() - 4, ".nro") && strcasecmp(f.c_str(), at.c_str())) return true;
+    return false;
+}
+std::string removePort(const Port& p, const std::string& at, bool keepData) {
     Installed in = readInstalled(p);
-    if (!in.tracked) return "Este port não foi instalado pelo Cais.";
+    std::string folder = folderOf(at);
+    bool wipe = !keepData && folderOk(folder) && !otherApps(folder, at);
+    if (!in.tracked) {  // instalado por outro app: o Cais não sabe quais arquivos são dele
+        if (wipe) return rmTree(folder) ? "" : "Alguns arquivos não puderam ser apagados.";
+        if (remove((ROOT + at).c_str())) return "Não foi possível apagar " + at + ".";
+        return keepData ? "" : "Só o .nro foi apagado: a pasta tem outros apps ou não é uma pasta do port.";
+    }
+    if (wipe && !rmTree(folder)) return "Alguns arquivos não puderam ser apagados.";
     std::set<std::string> dirs; std::set<std::string> left;
     for (auto& f : in.files) {
         if (f.rfind("/switch/", 0) != 0 || !safeRel(f.substr(1))) continue;
@@ -488,5 +534,62 @@ std::string removePort(const Port& p) {
     for (auto it = dirs.rbegin(); it != dirs.rend(); ++it) rmdir((ROOT + *it).c_str());  // só apaga pastas vazias
     if (!left.empty()) { writeRecord(p, in.version, left, true); return "Alguns arquivos não puderam ser apagados."; }
     remove(recordPath(p).c_str());
+    return !keepData && !wipe ? "Os arquivos do port foram apagados, mas a pasta ficou: ela tem outros apps ou não é uma pasta do port." : "";
+}
+static bool looksLikeSave(const std::string& rel) {
+    std::string l; for (unsigned char c : rel) l += (char)tolower(c);
+    if (l.size() > 13 && l.compare(l.size() - 13, 13, ".cais-original") == 0) return false;
+    if (l.find("sav") != std::string::npos) return true;
+    for (const char* e : {".srm", ".ssg", ".sv", ".sram", ".eep", ".fla"}) { size_t n = strlen(e); if (l.size() > n && l.compare(l.size() - n, n, e) == 0) return true; }
+    return false;
+}
+// Saves: dentro da pasta do port, o que tem "sav" no caminho ou extensão de save e não foi o Cais que instalou
+std::vector<SaveFile> findSaves(const Port& p, const std::string& at) {
+    std::vector<SaveFile> v;
+    std::string folder = folderOf(at);
+    if (!folderOk(folder)) return v;
+    Installed in = readInstalled(p); std::set<std::string> mine(in.files.begin(), in.files.end());
+    std::vector<std::string> files; listTree(folder, 0, files);
+    for (auto& f : files) {
+        std::string rel = f.substr(folder.size() + 1);
+        if (mine.count(f) || !looksLikeSave(rel)) continue;
+        struct stat st; if (stat((ROOT + f).c_str(), &st)) continue;
+        v.push_back({rel, (long long)st.st_size, (long long)st.st_mtime});
+    }
+    std::sort(v.begin(), v.end(), [](const SaveFile& a, const SaveFile& b) { return a.when > b.when; });
+    return v;
+}
+static std::string backupRoot(const std::string& id) { return ROOT + BASE + "/saves/" + id; }
+std::vector<std::string> saveBackups(const std::string& id) {
+    std::vector<std::string> v;
+    if (DIR* d = opendir(backupRoot(id).c_str())) { while (dirent* e = readdir(d)) if (e->d_name[0] != '.') v.push_back(e->d_name); closedir(d); }
+    std::sort(v.rbegin(), v.rend());
+    return v;
+}
+std::string backupSaves(const Port& p, const std::string& at, std::string* name) {
+    auto saves = findSaves(p, at);
+    if (saves.empty()) return "Nenhum save encontrado.";
+    time_t t = time(nullptr); char tm[32]; strftime(tm, sizeof tm, "%Y-%m-%d_%H%M", localtime(&t));
+    std::string stamp = tm;  // duas cópias no mesmo minuto ganham -2, -3: uma nunca escreve por cima da outra
+    for (int n = 2; exists(backupRoot(p.id) + "/" + stamp); n++) stamp = std::string(tm) + "-" + std::to_string(n);
+    std::string dir = backupRoot(p.id) + "/" + stamp, folder = folderOf(at);
+    for (auto& s : saves) {
+        std::string to = dir + "/" + s.rel;
+        if (!mkdirs(to) || !copyFile(ROOT + folder + "/" + s.rel, to)) return "Não foi possível copiar " + s.rel + ".";
+    }
+    if (name) *name = stamp;
+    return "";
+}
+std::string restoreSaves(const Port& p, const std::string& at, const std::string& backup) {
+    if (!safeRel(backup) || backup.find('/') != std::string::npos) return "Cópia inválida.";
+    std::string from = backupRoot(p.id) + "/" + backup, folder = folderOf(at);
+    if (!folderOk(folder)) return "Pasta do port inválida.";
+    std::vector<std::string> files; std::string rootRel = from.substr(ROOT.size()); listTree(rootRel, 0, files);
+    if (files.empty()) return "A cópia está vazia.";
+    std::string before; backupSaves(p, at, &before);  // guarda o estado atual antes de sobrescrever
+    for (auto& f : files) {
+        std::string rel = f.substr(rootRel.size() + 1), to = ROOT + folder + "/" + rel;
+        if (!safeRel(rel) || !mkdirs(to) || !copyFile(ROOT + f, to + ".part") || !replaceFile(to + ".part", to).empty()) return "Não foi possível restaurar " + rel + ".";
+    }
     return "";
 }

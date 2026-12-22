@@ -43,8 +43,7 @@ const consoles=[
  ["Mega Drive|md|1988|#2a4a6e",["s3air"]],
  ["PlayStation 2|ps2|2000|#24408a",["gtasa"]],
  ["Xbox 360|x360|2005|#4a7a2a",["unleashed"]],
- ["PC|pc||#2f5a66",["hl2","fh2","orct2","nxe","ottd","2048"]],
- ["Feitos por fãs|fas||#8a4a2a",["srb2","srb2k","smw"]],
+ ["PC|pc||#2f5a66",["hl2","fh2","orct2","nxe","ottd","srb2","srb2k","smw","2048"]],
 ];
 for(const p of ports){const c=consoles.filter(c=>c[1].includes(p.id));if(c.length!==1)throw Error("console de "+p.id);p.series=p.rail;p.rail=c[0][0].split("|")[0]}
 const order=consoles.flatMap(c=>c[1]);
@@ -92,7 +91,8 @@ const icons={
  ps2:ic(re(50,14,44,124,4)+re(98,28,16,110,3)+re(38,140,88,8,3),re(58,28,28,5,2)+re(58,42,28,5,2)+re(58,56,28,5,2)+ci(72,122,5)),
  x360:ic(pa("M46 14Q80 22 114 14 104 80 114 146 80 138 46 146 56 80 46 14Z"),re(76,26,8,62,4)+ci(80,116,13)),
  pc:ic(re(14,24,132,86,9)+re(68,110,24,20)+re(44,128,72,10,5),re(24,34,112,66,3)),
- fas:ic(pa("M80 138Q14 92 14 56 14 26 44 24 68 24 80 48 92 24 116 24 146 26 146 56 146 92 80 138Z")),
+ fav:ic(pa("M80 12 99 56 146 60 110 91 121 138 80 113 39 138 50 91 14 60 61 56Z")),
+ saves:ic(pa("M22 22H118L138 42V138H22Z"),re(46,22,62,40,4)+re(42,82,76,46,6)),
  inst:ic(pa("M36 14H98L126 42V134Q126 146 114 146H46Q34 146 34 134V16Z"),re(50,26,9,24,2)+re(66,26,9,24,2)+re(82,26,9,24,2)+pa("M72 68H88V96H104L80 122 56 96H72Z")),
  busca:ic(pa("M104 92 146 132 132 146 92 104Z")+ci(66,66,50),ci(66,66,34)),
 };
@@ -160,6 +160,9 @@ for(const p of ports){
 fs.writeFileSync("build/svg/_sombra.svg",`<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><defs><linearGradient id="l"><stop offset="0" stop-color="#15100f" stop-opacity=".9"/><stop offset=".5" stop-color="#15100f" stop-opacity=".6"/><stop offset=".85" stop-color="#15100f" stop-opacity="0"/></linearGradient><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#15100f" stop-opacity="0"/><stop offset=".62" stop-color="#15100f"/></linearGradient></defs>${R(0,0,1280,720,"url(#l)")}${R(0,0,1280,720,"url(#b)")}</svg>`);
 for(const k in icons)fs.writeFileSync(`build/svg/c_${k}.svg`,icons[k]);
 fs.writeFileSync("build/svg/icon.svg",`<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">${R(0,0,256,256,"#ff5a3c")}${C(190,70,34,"#ffd98a")}${P("M0 176Q32 156 64 176T128 176 192 176 256 176V256H0Z","#1b4a52")}${P("M0 204Q32 186 64 204T128 204 192 204 256 204V256H0Z","#123338")}${R(26,140,160,24,"#5a2a1c",4)}${R(44,160,18,70,"#3c1a11")}${R(146,160,18,70,"#3c1a11")}${P("M78 140V92H66Q58 92 58 82T66 72H138Q146 72 146 82T138 92H126V140Z","#fff6e6")}${P("M102 72H138Q146 72 146 82T138 92H126V140H102Z","rgba(0,0,0,.14)")}</svg>`);
+// Downloads da versão de Switch (tools/downloads.mjs); os guias ficam de fora, porque contariam o conversor e não o jogo
+const dls=JSON.parse(fs.readFileSync("tools/downloads.json","utf8"));
+for(const p of ports)if(p.kind!=="guide"&&dls[p.id])p.downloads=dls[p.id];
 const out=ports.map(({c,art,...p})=>({...p,color:c[0],accent:c[1],...(covers[p.id]&&{cover:covers[p.id]})}));
-fs.writeFileSync("romfs/catalog.json",JSON.stringify({version:1,rails:consoles.map(c=>c[0]),ports:out},null,1));
+fs.writeFileSync("romfs/catalog.json",JSON.stringify({version:1,downloads_date:dls._date,rails:consoles.map(c=>c[0]),ports:out},null,1));
 console.log(out.length,"ports");

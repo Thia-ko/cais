@@ -1,5 +1,6 @@
 {
  "version": 1,
+ "downloads_date": "2026-12-21",
  "rails": [
   "Nintendo 64|n64|1996|#1f5f4a",
   "GameCube|gc|2001|#4a3a86",
@@ -9,8 +10,7 @@
   "Mega Drive|md|1988|#2a4a6e",
   "PlayStation 2|ps2|2000|#24408a",
   "Xbox 360|x360|2005|#4a7a2a",
-  "PC|pc||#2f5a66",
-  "Feitos por fãs|fas||#8a4a2a"
+  "PC|pc||#2f5a66"
  ],
  "ports": [
   {
@@ -53,6 +53,7 @@
      }
     }
    ],
+   "downloads": 5816,
    "color": "#1f6b4a",
    "accent": "#d9a441",
    "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/HEAD/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20-%20Ocarina%20of%20Time%20(USA).png"
@@ -71,6 +72,7 @@
    "desc": "Três dias até a lua cair. Port nativo com giroscópio e vibração.",
    "need": "mm.o2r em /switch/2ship-switch, gerado no PC com a versão 5.0.1.",
    "series": "Zelda",
+   "downloads": 1524,
    "color": "#4b2a63",
    "accent": "#e2793f",
    "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/HEAD/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20-%20Majora's%20Mask%20(USA).png"
@@ -90,6 +92,7 @@
    "desc": "O castelo e seus quadros em tela larga.",
    "need": "Sua ROM americana ou japonesa em .z64.",
    "series": "Nintendo",
+   "downloads": 2920,
    "color": "#2f62b5",
    "accent": "#f2c230",
    "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/HEAD/Named_Boxarts/Super%20Mario%2064%20(USA).png"
@@ -109,6 +112,7 @@
    "desc": "O urso e o pássaro em um port nativo do projeto Lighthouse.",
    "need": "bk.o2r em /switch/Lighthouse, gerado no PC.",
    "series": "Nintendo",
+   "downloads": 1613,
    "color": "#2b7f94",
    "accent": "#f28c38",
    "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/HEAD/Named_Boxarts/Banjo-Kazooie%20(USA).png"
@@ -129,6 +133,7 @@
    "desc": "Espionagem do Nintendo 64 com mira moderna e alta resolução.",
    "need": "pd.ntsc-final.z64 em /switch/perfectdark/data.",
    "series": "Nintendo",
+   "downloads": 1205,
    "color": "#24262e",
    "accent": "#e0463f",
    "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/HEAD/Named_Boxarts/Perfect%20Dark%20(USA).png"
@@ -148,6 +153,7 @@
    "need": "Sua ISO, com o nome game.iso, em /switch/dusklight.",
    "series": "Zelda",
    "perf": "Quadros|30 fps constantes, segundo o autor\nResolução|720p no portátil",
+   "downloads": 2581,
    "color": "#59402f",
    "accent": "#e8b04a",
    "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/HEAD/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20-%20Twilight%20Princess%20(USA).png"
@@ -166,6 +172,7 @@
    "desc": "Dois pilotos por kart, texturas HD, itens novos e suporte a mods.",
    "need": "Seu disco americano (GM4E01) em /switch/MKDD-NX.",
    "series": "Nintendo",
+   "downloads": 13801,
    "color": "#c43a2b",
    "accent": "#ffd34e",
    "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/HEAD/Named_Boxarts/Mario%20Kart%20-%20Double%20Dash!!%20(USA).png"
@@ -184,6 +191,7 @@
    "desc": "A primeira vila, do GameCube, rodando nativa.",
    "need": "Seu disco americano (GAFE01) em .iso, .gcm ou .ciso, na pasta do port.",
    "series": "Nintendo",
+   "downloads": 527,
    "color": "#3c8f6b",
    "accent": "#f3d7a0",
    "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/HEAD/Named_Boxarts/Animal%20Crossing%20(USA).png"
@@ -203,6 +211,7 @@
    "desc": "A aventura em miniatura do Game Boy Advance, recompilada para rodar sem emulador.",
    "need": "Sua ROM americana (.gba) em /switch/tmc. O nome não importa.",
    "series": "Zelda",
+   "downloads": 1031,
    "color": "#3f7d2c",
    "accent": "#e6503c",
    "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/HEAD/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20-%20The%20Minish%20Cap%20(USA).png"
@@ -221,6 +230,7 @@
    "desc": "A versão do 3DS, com toque na tela e importação do cartucho na primeira abertura.",
    "need": "Dump descriptografado do seu cartucho em /switch/oot3dre.",
    "series": "Zelda",
+   "downloads": 7712,
    "color": "#15616b",
    "accent": "#f0c65a",
    "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_3DS/HEAD/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20-%20Ocarina%20of%20Time%203D%20(USA)%20(En%2CFr%2CEs).png"
@@ -309,6 +319,7 @@
    "desc": "Sonic 3 & Knuckles refeito em tela larga, com trilha remasterizada e mods.",
    "need": "Sua ROM de Sonic 3 & Knuckles na pasta do port.",
    "series": "Sonic",
+   "downloads": 43308,
    "color": "#1577b8",
    "accent": "#f7d23e",
    "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Mega_Drive_-_Genesis/HEAD/Named_Boxarts/Sonic%20The%20Hedgehog%203%20(USA).png"
@@ -327,6 +338,7 @@
    "desc": "CJ volta para Los Santos.",
    "need": "Os arquivos do seu jogo de Android em /switch/gtasa. Veja o guia no GitHub do port.",
    "series": "PC",
+   "downloads": 3274,
    "color": "#a8452c",
    "accent": "#f6b95b",
    "cover": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/12120/library_600x900.jpg"
@@ -346,6 +358,7 @@
    "need": "Os arquivos do seu jogo de Xbox 360 na pasta do port.",
    "series": "Sonic",
    "perf": "Peso|Alto\nOverclock|Moderado ajuda",
+   "downloads": 1530,
    "color": "#1c4fa0",
    "accent": "#ff8b3d",
    "cover": "https://upload.wikimedia.org/wikipedia/en/a/a0/Sonic_unleashed_boxart.jpg"
@@ -364,6 +377,7 @@
    "desc": "Gordon Freeman chega a City 17.",
    "need": "Os dados do seu jogo e as bibliotecas do app Android. Veja o guia no GitHub do port.",
    "series": "PC",
+   "downloads": 2648,
    "color": "#5b4a35",
    "accent": "#f08a24",
    "cover": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/220/library_600x900.jpg"
@@ -380,6 +394,7 @@
    "desc": "Estratégia por turnos com motor novo e suporte a toque.",
    "need": "As pastas ANIM, DATA, MAPS e MUSIC do seu jogo em /switch/fheroes2.",
    "series": "PC",
+   "downloads": 10636,
    "color": "#6d2f2f",
    "accent": "#e2b75a",
    "cover": "https://raw.githubusercontent.com/libretro-thumbnails/DOS/HEAD/Named_Boxarts/Heroes%20of%20Might%20and%20Magic%20II%20(Deluxe%20Edition).png"
@@ -396,6 +411,7 @@
    "desc": "Monte o parque e as montanhas-russas com o motor aberto OpenRCT2.",
    "need": "Os arquivos do RollerCoaster Tycoon 2 original.",
    "series": "PC",
+   "downloads": 12303,
    "color": "#2a7f62",
    "accent": "#f25f5c",
    "cover": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/285330/library_600x900.jpg"
@@ -413,6 +429,7 @@
    "desc": "O clássico gratuito de 2004 em um motor aberto.",
    "need": "",
    "series": "Livres",
+   "downloads": 10569,
    "color": "#46305c",
    "accent": "#69c3b4",
    "cover": "https://upload.wikimedia.org/wikipedia/en/8/83/Cave_Story_title_screen.png"
@@ -430,9 +447,64 @@
    "desc": "Construa uma empresa de transportes com trens, estradas e aviões.",
    "need": "",
    "series": "Livres",
+   "downloads": 6859,
    "color": "#356a55",
    "accent": "#f0b84b",
    "cover": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1536610/library_600x900.jpg"
+  },
+  {
+   "id": "srb2",
+   "title": "Sonic Robo Blast 2",
+   "rail": "PC",
+   "kind": "hbas",
+   "name": "sonicroboblast2",
+   "nro": "/switch/srb2switch22/srb2switch22.nro",
+   "dest": "/",
+   "by": "Craftyawesome",
+   "ready": true,
+   "desc": "Jogo de fãs completo em 3D, feito sobre o motor de Doom.",
+   "need": "",
+   "series": "Sonic",
+   "downloads": 60640,
+   "color": "#2356c7",
+   "accent": "#5fd0a5",
+   "cover": "https://switch.cdn.fortheusers.org/packages/sonicroboblast2/icon.png"
+  },
+  {
+   "id": "srb2k",
+   "title": "SRB2Kart",
+   "rail": "PC",
+   "kind": "hbas",
+   "name": "SRB2Kart",
+   "nro": "/switch/kartswitch/kartswitch.nro",
+   "dest": "/",
+   "by": "Craftyawesome",
+   "ready": true,
+   "desc": "Corrida de kart com jogo online e muitas pistas.",
+   "need": "",
+   "series": "Sonic",
+   "downloads": 21327,
+   "color": "#d1495b",
+   "accent": "#ffd166",
+   "cover": "https://switch.cdn.fortheusers.org/packages/SRB2Kart/icon.png"
+  },
+  {
+   "id": "smw",
+   "title": "Super Mario War",
+   "rail": "PC",
+   "kind": "hbas",
+   "name": "supermariowar-nx",
+   "nro": "/switch/smw/smw.nro",
+   "dest": "/",
+   "by": "retronx-team",
+   "ready": true,
+   "desc": "Quem pisa mais vence. Ótimo para jogar com amigos no mesmo console.",
+   "need": "",
+   "series": "Livres",
+   "downloads": 34828,
+   "color": "#e4572e",
+   "accent": "#76c7c0",
+   "cover": "https://raw.githubusercontent.com/mmatyas/supermariowar/HEAD/docs/gfx/docs/splash.png"
   },
   {
    "id": "2048",
@@ -447,60 +519,10 @@
    "desc": "Junte os blocos até chegar a 2048. Pequeno e viciante.",
    "need": "",
    "series": "Livres",
+   "downloads": 9944,
    "color": "#d98236",
    "accent": "#fbe3b5",
    "cover": "https://raw.githubusercontent.com/gabrielecirulli/2048/HEAD/meta/apple-touch-startup-image-640x920.png"
-  },
-  {
-   "id": "srb2",
-   "title": "Sonic Robo Blast 2",
-   "rail": "Feitos por fãs",
-   "kind": "hbas",
-   "name": "sonicroboblast2",
-   "nro": "/switch/srb2switch22/srb2switch22.nro",
-   "dest": "/",
-   "by": "Craftyawesome",
-   "ready": true,
-   "desc": "Jogo de fãs completo em 3D, feito sobre o motor de Doom.",
-   "need": "",
-   "series": "Sonic",
-   "color": "#2356c7",
-   "accent": "#5fd0a5",
-   "cover": "https://switch.cdn.fortheusers.org/packages/sonicroboblast2/icon.png"
-  },
-  {
-   "id": "srb2k",
-   "title": "SRB2Kart",
-   "rail": "Feitos por fãs",
-   "kind": "hbas",
-   "name": "SRB2Kart",
-   "nro": "/switch/kartswitch/kartswitch.nro",
-   "dest": "/",
-   "by": "Craftyawesome",
-   "ready": true,
-   "desc": "Corrida de kart com jogo online e muitas pistas.",
-   "need": "",
-   "series": "Sonic",
-   "color": "#d1495b",
-   "accent": "#ffd166",
-   "cover": "https://switch.cdn.fortheusers.org/packages/SRB2Kart/icon.png"
-  },
-  {
-   "id": "smw",
-   "title": "Super Mario War",
-   "rail": "Feitos por fãs",
-   "kind": "hbas",
-   "name": "supermariowar-nx",
-   "nro": "/switch/smw/smw.nro",
-   "dest": "/",
-   "by": "retronx-team",
-   "ready": true,
-   "desc": "Quem pisa mais vence. Ótimo para jogar com amigos no mesmo console.",
-   "need": "",
-   "series": "Livres",
-   "color": "#e4572e",
-   "accent": "#76c7c0",
-   "cover": "https://raw.githubusercontent.com/mmatyas/supermariowar/HEAD/docs/gfx/docs/splash.png"
   }
  ]
 }
