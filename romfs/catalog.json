@@ -236,6 +236,43 @@
    "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_3DS/HEAD/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20-%20Ocarina%20of%20Time%203D%20(USA)%20(En%2CFr%2CEs).png"
   },
   {
+   "id": "ootr",
+   "title": "Ocarina of Time (remake)",
+   "rail": "Switch 2",
+   "kind": "github",
+   "repo": "arthur-moebios/Ounce2NX",
+   "asset": "Ounce2NX.nro",
+   "tag_prefix": "zelda-",
+   "by": "Ounce2NX, fork de arthur-moebios",
+   "dest": "/switch/ounce2nx-zelda",
+   "rename": "Ounce2NX-Zelda.nro",
+   "nro": "/switch/ounce2nx-zelda/Ounce2NX-Zelda.nro",
+   "extra": [
+    {
+     "asset": "game.ini",
+     "dest": "/switch/ounce2nx/games/oot-test"
+    },
+    {
+     "asset": "settings.ini",
+     "dest": "/switch/ounce2nx/games/oot-test",
+     "keep": true
+    },
+    {
+     "asset": "Zelda-Teste-*.nsp",
+     "dest": "/switch/ounce2nx/install",
+     "as": "Zelda-Ocarina-remake.nsp"
+    }
+   ],
+   "desc": "O remake do Switch 2 rodando no Switch 1, em teste. Faltam efeitos e detalhes, e campo aberto ainda é lento.",
+   "need": "No PC: o seu dump do jogo (update 131072) e o pacote de shaders, feitos com o app do Ounce2NX deste fork.\nNo Switch: instale /switch/ounce2nx/install/Zelda-Ocarina-remake.nsp pelo Sphaira e abra o jogo pela tela inicial.",
+   "series": "Zelda",
+   "clocks": "1785|614|1600",
+   "perf": "Na bateria|24 a 28 fps na maior parte; 20 a 24 no Templo do Espírito\nCampo aberto|Lento: Hyrule Field e Lago Hylia ficam bem abaixo de 20 fps\nNo carregador|Cerca de 30 fps na maioria dos lugares\nOverclock|Usado nos testes: CPU 1785, GPU 614, RAM 1600\nCortes|Grama e plantas desligadas para ganhar velocidade\nEstado|Teste de pesquisa de um autor só, sem versão final",
+   "color": "#2d5a3c",
+   "accent": "#e9c46a",
+   "cover": "https://upload.wikimedia.org/wikipedia/en/7/7a/OcarinaofTime2026.jpeg"
+  },
+  {
    "id": "bananza",
    "title": "Donkey Kong Bananza",
    "rail": "Switch 2",

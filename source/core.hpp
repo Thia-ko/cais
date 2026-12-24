@@ -6,13 +6,16 @@
 #include <vector>
 
 struct Port {
-    std::string id, title, rail, kind, by, desc, need, repo, tag, asset, name, dest, rename, nro, color, accent, cover, series, perf, gfx, clocks;
+    std::string id, title, rail, kind, by, desc, need, repo, tag, asset, name, dest, rename, nro, color, accent, cover, series, perf, gfx, clocks, extra, tagPrefix;
     long long downloads = 0;
     int strip = 0;
     bool full = false, ready = false, oc = false;
 };
+// Arquivo a mais do mesmo lançamento, cada um com sua pasta (dest é o caminho completo no cartão)
+struct Part { std::string url, file, sha256, dest; long long size = 0; bool keep = false; };
 struct Release {
     bool done = false;
+    std::vector<Part> parts;
     std::string error, version, url, file, sha256, md5;
     long long size = 0;
 };

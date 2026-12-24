@@ -28,6 +28,11 @@ export const ports = [
  h("fh2","Heroes of Might and Magic II","PC","fheroes2","/switch/fheroes2/fheroes2.nro",{by:"fheroes2",desc:"Estratégia por turnos com motor novo e suporte a toque.",need:"As pastas ANIM, DATA, MAPS e MUSIC do seu jogo em /switch/fheroes2.",c:["#6d2f2f","#e2b75a"],art:"castle"}),
  h("orct2","RollerCoaster Tycoon 2","PC","openrct2","/switch/openrct2/openrct2.nro",{by:"rsn8887",desc:"Monte o parque e as montanhas-russas com o motor aberto OpenRCT2.",need:"Os arquivos do RollerCoaster Tycoon 2 original.",c:["#2a7f62","#f25f5c"],art:"coaster"}),
  s2("bananza","Donkey Kong Bananza",{oc:true,desc:"Experimental no Switch 1 e exige overclock.",need:"sys-clk na bateria: CPU 1581, GPU 614, RAM 1600.\nRender 768x432, sombras Off, Level of detail Lower.\nSe cair muito: Level of detail Lowest e render 640x360.",c:["#8a4b1c","#ffd23f"],art:"bananas"}),
+ g("ootr","Ocarina of Time (remake)","Zelda","arthur-moebios/Ounce2NX","Ounce2NX.nro",{tag_prefix:"zelda-",by:"Ounce2NX, fork de arthur-moebios",dest:"/switch/ounce2nx-zelda",rename:"Ounce2NX-Zelda.nro",nro:"/switch/ounce2nx-zelda/Ounce2NX-Zelda.nro",
+   extra:[{asset:"game.ini",dest:"/switch/ounce2nx/games/oot-test"},{asset:"settings.ini",dest:"/switch/ounce2nx/games/oot-test",keep:true},{asset:"Zelda-Teste-*.nsp",dest:"/switch/ounce2nx/install",as:"Zelda-Ocarina-remake.nsp"}],
+   desc:"O remake do Switch 2 rodando no Switch 1, em teste. Faltam efeitos e detalhes, e campo aberto ainda é lento.",
+   need:"No PC: o seu dump do jogo (update 131072) e o pacote de shaders, feitos com o app do Ounce2NX deste fork.\nNo Switch: instale /switch/ounce2nx/install/Zelda-Ocarina-remake.nsp pelo Sphaira e abra o jogo pela tela inicial.",
+   c:["#2d5a3c","#e9c46a"],art:"ocarina"}),
  s2("pokopia","Pokopia",{desc:"Roda a 30 fps, com quedas em áreas cheias. Não exige overclock.",need:"Render padrão de 960x540.\nGere o jogo a partir do seu dump, no app do Ounce2NX para PC.",c:["#4d8f7b","#f5a9b8"],art:"sprout"}),
  s2("mtf","Mario Tennis Fever",{desc:"Roda bem a 30 fps sem overclock.",need:"Render padrão de 960x540.\nGere o jogo a partir do seu dump, no app do Ounce2NX para PC.",c:["#c8402f","#d8e84a"],art:"ball"}),
  s2("ff","Fast Fusion",{desc:"Tem perfil pronto e não exige overclock. Ainda sem medições de fps.",need:"Render padrão de 960x540.\nGere o jogo a partir do seu dump, no app do Ounce2NX para PC.",c:["#1f3f77","#ff5d5d"],art:"ship"}),
@@ -39,7 +44,7 @@ const consoles=[
  ["GameCube|gc|2001|#4a3a86",["dusk","mkdd","acgc"]],
  ["Game Boy Advance|gba|2001|#3a4fa0",["tmc"]],
  ["Nintendo 3DS|n3ds|2011|#8c2f3f",["oot3d"]],
- ["Switch 2|sw2|2025|#a8382c",["bananza","pokopia","mtf","ff","mew"]],
+ ["Switch 2|sw2|2025|#a8382c",["ootr","bananza","pokopia","mtf","ff","mew"]],
  ["Mega Drive|md|1988|#2a4a6e",["s3air"]],
  ["PlayStation 2|ps2|2000|#24408a",["gtasa"]],
  ["Xbox 360|x360|2005|#4a7a2a",["unleashed"]],
@@ -58,6 +63,7 @@ const texts={
 };
 const s2perf=(fps,render,oc="Não precisa")=>["Quadros|"+fps,"Overclock|"+oc,"Render|"+render];
 const perf={
+ ootr:["Na bateria|24 a 28 fps na maior parte; 20 a 24 no Templo do Espírito","Campo aberto|Lento: Hyrule Field e Lago Hylia ficam bem abaixo de 20 fps","No carregador|Cerca de 30 fps na maioria dos lugares","Overclock|Usado nos testes: CPU 1785, GPU 614, RAM 1600","Cortes|Grama e plantas desligadas para ganhar velocidade","Estado|Teste de pesquisa de um autor só, sem versão final"],
  bananza:["Quadros|30 fps se aguentar; senão, trava em 20","Médias de fps|Ainda não há números confiáveis","Overclock|Necessário: CPU 1581, GPU 614, RAM 1600","Memória|Compressão de RAM ligada por padrão","Relatos|Melhor no portátil; há falhas visuais","Ajustes sugeridos|Render 768x432 e sombras Off","Level of detail|Lower; se cair, Lowest e 640x360"],
  pokopia:s2perf("30 fps, com quedas em áreas cheias","960x540"),mtf:s2perf("30 fps","960x540"),
  ff:s2perf("Ainda sem medições","960x540"),mew:s2perf("Ainda sem medições","1024x576"),
@@ -74,7 +80,7 @@ const gfx={
       {name:"Economia de bateria",file:"shipofharkinian.json",set:{[SOH+"InterpolationFPS"]:null,[SOH+"InternalResolution"]:"f:0.75"}}],
 };
 // Clocks dos guias, no formato CPU|GPU|RAM em MHz
-const clocks={bananza:"1581|614|1600"};
+const clocks={bananza:"1581|614|1600",ootr:"1785|614|1600"};
 for(const p of ports){if(gfx[p.id])p.gfx=gfx[p.id];if(clocks[p.id])p.clocks=clocks[p.id]}
 for(const p of ports){if(texts[p.id])p.desc=texts[p.id];if(perf[p.id])p.perf=perf[p.id].join("\n");if(p.kind==="guide")p.need=ounce;if(p.ready)p.need=""}
 for(const id of [...Object.keys(texts),...Object.keys(perf)])if(!ports.some(p=>p.id===id))throw Error("texto sem port: "+id);
@@ -110,7 +116,7 @@ const covers={
  ghost:lr(N64,"Super Mario 64 (USA)"),dock:lr(N64,"Banjo-Kazooie (USA)"),pd:lr(N64,"Perfect Dark (USA)"),unleashed:wk("en/a/a0/Sonic_unleashed_boxart.jpg"),
  s3air:lr("Sega_-_Mega_Drive_-_Genesis","Sonic The Hedgehog 3 (USA)"),fh2:lr("DOS","Heroes of Might and Magic II (Deluxe Edition)"),
  hl2:st(220),gtasa:st(12120),orct2:st(285330),ottd:st(1536610),mew:st(686060),srb2:hb("sonicroboblast2"),srb2k:hb("SRB2Kart"),
- bananza:wk("en/0/01/Donkey_Kong_Bananza_updated_box_art.png"),pokopia:wk("en/6/6a/Pok%C3%A9mon_Pokopia_box_art.png"),mtf:wk("en/thumb/1/1a/MarioTennisFever.webp/330px-MarioTennisFever.webp.png"),ff:wk("en/0/03/FAST_Fusion.jpg"),
+ ootr:wk("en/7/7a/OcarinaofTime2026.jpeg"),bananza:wk("en/0/01/Donkey_Kong_Bananza_updated_box_art.png"),pokopia:wk("en/6/6a/Pok%C3%A9mon_Pokopia_box_art.png"),mtf:wk("en/thumb/1/1a/MarioTennisFever.webp/330px-MarioTennisFever.webp.png"),ff:wk("en/0/03/FAST_Fusion.jpg"),
  nxe:wk("en/8/83/Cave_Story_title_screen.png"),smw:gh("mmatyas/supermariowar/HEAD/docs/gfx/docs/splash.png"),"2048":gh("gabrielecirulli/2048/HEAD/meta/apple-touch-startup-image-640x920.png"),
 };
 for(const p of ports)if(!covers[p.id])throw Error("port sem capa: "+p.id);

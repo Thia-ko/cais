@@ -69,7 +69,8 @@ std::vector<Port> loadCatalog(const std::string& path, std::vector<std::string>&
         p.id = str(v, "id"); p.title = str(v, "title"); p.rail = str(v, "rail"); p.kind = str(v, "kind");
         p.by = str(v, "by"); p.desc = str(v, "desc"); p.need = str(v, "need"); p.repo = str(v, "repo");
         p.tag = str(v, "tag"); p.asset = str(v, "asset"); p.name = str(v, "name"); p.dest = str(v, "dest");
-        p.rename = str(v, "rename"); p.nro = str(v, "nro"); p.color = str(v, "color"); p.accent = str(v, "accent"); p.cover = str(v, "cover"); p.series = str(v, "series"); p.perf = str(v, "perf"); p.clocks = str(v, "clocks"); p.downloads = (long long)json_integer_value(json_object_get(v, "downloads"));
+        p.rename = str(v, "rename"); p.nro = str(v, "nro"); p.color = str(v, "color"); p.accent = str(v, "accent"); p.cover = str(v, "cover"); p.series = str(v, "series"); p.perf = str(v, "perf"); p.clocks = str(v, "clocks"); p.tagPrefix = str(v, "tag_prefix");
+        if (json_t* x = json_object_get(v, "extra")) { char* d = json_dumps(x, JSON_COMPACT); if (d) { p.extra = d; free(d); } } p.downloads = (long long)json_integer_value(json_object_get(v, "downloads"));
         if (json_t* g = json_object_get(v, "gfx")) { char* d = json_dumps(g, JSON_COMPACT); if (d) { p.gfx = d; free(d); } }
         p.strip = (int)json_integer_value(json_object_get(v, "strip"));
         p.full = json_is_true(json_object_get(v, "full"));
@@ -146,26 +147,45 @@ static std::string fetch(const std::string& url, Sink& k, bool progress) {
     return err;
 }
 
+static bool safeRel(const std::string& rel);
 Release resolveRelease(const Port& p) {
     Release r; r.done = true;
     std::string body; Sink k; k.s = &body; k.max = 24 << 20;
     if (p.kind == "github") {
-        std::string url = "https://api.github.com/repos/" + p.repo + "/releases/" + (p.tag.empty() ? "latest" : "tags/" + p.tag);
+        // Com tag_prefix, a lista de lançamentos: o mais novo daquela série, mesmo sendo de teste
+        std::string url = "https://api.github.com/repos/" + p.repo + "/releases" + (!p.tagPrefix.empty() ? "?per_page=30" : p.tag.empty() ? "/latest" : "/tags/" + p.tag);
         if (!(r.error = fetch(url, k, false)).empty()) return r;
         json_t* j = json_loads(body.c_str(), 0, nullptr);
-        r.version = str(j, "tag_name");
-        size_t i; json_t* a;
-        json_array_foreach(json_object_get(j, "assets"), i, a) {
-            std::string n = str(a, "name");
-            if (!wildcard(p.asset.c_str(), n.c_str())) continue;
-            r.file = n; r.url = str(a, "browser_download_url");
-            r.size = json_integer_value(json_object_get(a, "size"));
-            std::string d = str(a, "digest");
-            if (d.rfind("sha256:", 0) == 0) r.sha256 = d.substr(7);
-            break;
-        }
-        json_decref(j);
+        auto find = [](json_t* rel, const std::string& pat, std::string& file, std::string& link, std::string& sha, long long& size) {
+            size_t i; json_t* a;
+            json_array_foreach(json_object_get(rel, "assets"), i, a) {
+                std::string n = str(a, "name");
+                if (!wildcard(pat.c_str(), n.c_str())) continue;
+                file = n; link = str(a, "browser_download_url"); size = json_integer_value(json_object_get(a, "size"));
+                std::string d = str(a, "digest"); if (d.rfind("sha256:", 0) == 0) sha = d.substr(7);
+                return true;
+            }
+            return false;
+        };
+        json_t* extra = json_loads(p.extra.c_str(), 0, nullptr);
+        auto take = [&](json_t* rel) {
+            Release t; t.done = true; t.version = str(rel, "tag_name");
+            if (!find(rel, p.asset, t.file, t.url, t.sha256, t.size)) return false;
+            size_t i; json_t* x;
+            json_array_foreach(extra, i, x) {
+                Part q; std::string as = str(x, "as");
+                if (!find(rel, str(x, "asset"), q.file, q.url, q.sha256, q.size)) return false;
+                q.dest = str(x, "dest") + "/" + (as.empty() ? q.file : as); q.keep = json_is_true(json_object_get(x, "keep"));
+                if (!safeRel(q.dest.substr(1)) || q.dest.rfind("/switch/", 0) != 0) return false;
+                t.parts.push_back(q);
+            }
+            r = t; return true;
+        };
+        if (p.tagPrefix.empty()) take(j);
+        else { size_t i; json_t* rel; json_array_foreach(j, i, rel) if (str(rel, "tag_name").rfind(p.tagPrefix, 0) == 0 && take(rel)) break; }
+        json_decref(extra); json_decref(j);
         if (r.url.empty()) r.error = "A versão mais nova não tem arquivo para Switch.";
+        for (auto& q : r.parts) if (q.url.rfind("https://github.com/" + p.repo + "/", 0) != 0 || q.sha256.empty()) r.error = "Um dos arquivos do lançamento não é o esperado.";
         else if (r.url.rfind("https://github.com/" + p.repo + "/", 0) != 0) r.error = "O endereço do arquivo não é o esperado.";
     } else {
         static std::string cache;  // só a thread de trabalho usa
@@ -289,26 +309,32 @@ static std::string unpack(const Port& p, const std::string& zip, std::set<std::s
     }
     return "";
 }
+static std::string download(const std::string& url, const std::string& sha256, const std::string& md5, const std::string& tmp) {
+    bool sha = !sha256.empty();
+    Hash h(sha ? MBEDTLS_MD_SHA256 : MBEDTLS_MD_MD5); h.type = sha ? MBEDTLS_MD_SHA256 : MBEDTLS_MD_MD5;
+    Sink k; k.h = &h; k.f = fopen(tmp.c_str(), "wb");
+    if (!k.f) return "Não foi possível gravar no cartão SD.";
+    std::string err = fetch(url, k, true);
+    if (fclose(k.f) && err.empty()) err = "Falha ao gravar no cartão SD.";
+    if (err.empty()) {
+        std::string want = sha ? sha256 : md5, got = h.hex();
+        std::transform(want.begin(), want.end(), want.begin(), ::tolower);
+        if (got != want) err = "O arquivo baixado não confere com o original. Tente de novo.";
+    }
+    if (!err.empty()) remove(tmp.c_str());
+    return err;
+}
 std::string installPort(const Port& p, const Release& r, const Stage& stage) {
     g_progress = 0;
     std::string tmp = ROOT + BASE + "/tmp/" + p.id + ".part";
     if (!mkdirs(tmp)) return "Não foi possível criar a pasta temporária no cartão.";
-    if (lacksSpace(r.size + (32ll << 20)))
+    long long total = r.size; for (auto& q : r.parts) total += q.size;
+    if (lacksSpace(total + (32ll << 20)))
         return "Falta espaço no cartão SD para baixar.";
     if (r.sha256.empty() && r.md5.empty()) return "O servidor não informou a assinatura do arquivo, então não dá para conferir.";
     stage("Baixando");
-    bool sha = !r.sha256.empty();
-    Hash h(sha ? MBEDTLS_MD_SHA256 : MBEDTLS_MD_MD5); h.type = sha ? MBEDTLS_MD_SHA256 : MBEDTLS_MD_MD5;
-    Sink k; k.h = &h; k.f = fopen(tmp.c_str(), "wb");
-    if (!k.f) return "Não foi possível gravar no cartão SD.";
-    std::string err = fetch(r.url, k, true);
-    if (fclose(k.f) && err.empty()) err = "Falha ao gravar no cartão SD.";
-    if (err.empty()) {
-        std::string want = sha ? r.sha256 : r.md5, got = h.hex();
-        std::transform(want.begin(), want.end(), want.begin(), ::tolower);
-        if (got != want) err = "O arquivo baixado não confere com o original. Tente de novo.";
-    }
-    if (!err.empty()) { remove(tmp.c_str()); return err; }
+    std::string err = download(r.url, r.sha256, r.md5, tmp);
+    if (!err.empty()) return err;
     g_progress = 0;
     stage("Instalando");
     Installed old = readInstalled(p);
@@ -321,6 +347,14 @@ std::string installPort(const Port& p, const Release& r, const Stage& stage) {
         else if ((err = replaceFile(tmp, ROOT + rel)).empty()) files.insert(rel);
     }
     remove(tmp.c_str());
+    for (size_t i = 0; err.empty() && i < r.parts.size(); i++) {
+        const Part& q = r.parts[i];
+        if (q.keep && exists(ROOT + q.dest)) continue;  // ajustes que você já mudou ficam
+        g_progress = 0; stage("Baixando " + q.file);
+        if (!mkdirs(ROOT + q.dest)) { err = "Não foi possível criar a pasta de " + q.file + "."; break; }
+        if ((err = download(q.url, q.sha256, "", tmp)).empty() && (err = replaceFile(tmp, ROOT + q.dest)).empty()) files.insert(q.dest);
+        remove(tmp.c_str());
+    }
     if (err.empty() && !exists(ROOT + p.nro)) err = "O pacote mudou de formato e o port não foi encontrado depois de instalar.";
     if (!files.empty() && !writeRecord(p, r.version, files, !err.empty()) && err.empty()) err = "O port foi instalado, mas o registro não pôde ser salvo.";
     return err;
