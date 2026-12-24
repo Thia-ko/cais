@@ -272,6 +272,7 @@ struct Rail { std::string name; std::vector<int> items; int sel = 0; float pos =
 static std::vector<Port> ports; static std::vector<std::string> railNames;
 static std::map<std::string, Installed> installed; static std::map<std::string, size_t> saveCount;
 static std::vector<Rail> rails;
+static bool blocks = true;  // visual de blocos; o de ondas continua em Opções
 static int rail = 0, button = 0; static bool detail = false, confirm = false, running = true;
 static float railPos = -1, artFade = 0; static std::string artNow, query, launch;
 static Uint32 artAt = 0, introAt = 0; static bool intro = false, typing = false, keyboard = false;
@@ -348,6 +349,7 @@ static std::vector<Btn> options() {
     if (cur().kind != "guide" && installed[cur().id].present) b.push_back({"Atalho na tela inicial", 13});
     b.push_back({query.empty() ? "Buscar jogo" : "Nova busca", 7}); b.push_back({"Recarregar capas", 8});
     b.push_back({soundMuted() ? "Som: desligado" : "Som: ligado", 9});
+    b.push_back({blocks ? "Visual: blocos" : "Visual: ondas", 14});
     if (clocksRaised()) b.push_back({"Voltar clocks ao normal", 11});
     return b;
 }
@@ -457,6 +459,11 @@ static void act(int a) {
     if (a == 8) { panel = NONE; reloadCovers(); }
     if (a == 9) toggleSound();
     if (a == 10) openPanel(TUNE);
+    if (a == 14) {
+        blocks = !blocks; railPos = -1; soundPlay(SND_OK);
+        std::string fl = ROOT + "/config/cais/visual-ondas";
+        if (blocks) remove(fl.c_str()); else if (FILE* h = fopen(fl.c_str(), "wb")) fclose(h);
+    }
     if (a == 12) openPanel(SAVES);
     if (a == 13) openPanel(SHORTCUT);
     if (a == 11) { setClocks(0, 0, 0); soundPlay(SND_OK); SDL_LockMutex(mtx); resultText = "Clocks de volta ao normal"; resultOk = true; SDL_UnlockMutex(mtx); }
@@ -543,6 +550,7 @@ static void press(int k) {
         else if (k & B) { soundPlay(SND_BACK); if (busy) g_cancel = true; else { detail = false; SDL_LockMutex(mtx); resultText.clear(); SDL_UnlockMutex(mtx); } }
         return;
     }
+    if (blocks) { int d = k & ~(UP | DOWN | LEFT | RIGHT); if (k & LEFT) d |= UP; if (k & RIGHT) d |= DOWN; if (k & UP) d |= LEFT; if (k & DOWN) d |= RIGHT; k = d; }
     Rail& r = rails[rail]; int wasRail = rail, wasSel = r.sel;
     if (k & (LEFT | RIGHT | UP | DOWN | L | R)) { SDL_LockMutex(mtx); resultText.clear(); SDL_UnlockMutex(mtx); }
     if ((k & UP) && r.sel > 0) r.sel--;
@@ -569,6 +577,16 @@ static void scene(const Port& p, const Rail& r) {
     static float tint[3] = {-1, -1, -1};
     const float to[3] = {(float)r.color.r, (float)r.color.g, (float)r.color.b};
     for (int i = 0; i < 3; i++) tint[i] = tint[i] < 0 ? to[i] : tint[i] + (to[i] - tint[i]) * .07f;
+    if (blocks) {  // cinza claro embaixo, escuro em cima, com um toque da cor do console
+        auto g = [&](float v, float k) { return SDL_Color{(Uint8)(v * (1 - k) + tint[0] * k), (Uint8)(v * (1 - k) + tint[1] * k), (Uint8)(v * (1 - k) + tint[2] * k), 255}; };
+        SDL_Vertex q[6] = {{{0, 0}, g(62, .18f), {0, 0}}, {{1280, 0}, g(70, .18f), {0, 0}}, {{0, 400}, g(128, .12f), {0, 0}}, {{1280, 400}, g(140, .12f), {0, 0}}, {{0, 720}, g(176, .08f), {0, 0}}, {{1280, 720}, g(190, .08f), {0, 0}}};
+        const int qi[12] = {0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4};
+        SDL_RenderGeometry(ren, nullptr, q, 6, qi, 12);
+        if (p.id != artNow) { artNow = p.id; artAt = SDL_GetTicks(); artFade = 0; }
+        if (SDL_GetTicks() - artAt > 160 || detail) artFade = std::min(1.f, artFade + .08f);
+        if (detail && artFade > 0) image(p.id + "_bg.jpg", 0, 0, 1280, 720, artFade * .22f);
+        return;
+    }
     SDL_Vertex q[4] = {{{0, 0}, shade(tint, .28f), {0, 0}}, {{1280, 0}, shade(tint, .5f), {0, 0}}, {{0, 720}, shade(tint, .62f), {0, 0}}, {{1280, 720}, shade(tint, 1.05f), {0, 0}}};
     const int qi[6] = {0, 1, 2, 1, 3, 2};
     SDL_RenderGeometry(ren, nullptr, q, 4, qi, 6);
@@ -611,7 +629,82 @@ static int hint(std::string k, const std::string& s, int right) {
     rbox(right, 675, kw, 28, 13, INK); put(k, right + kw / 2, 678, 18, BG, true, 0, 1);
     return right - 26;
 }
+static SDL_Color hexColor(const std::string& h, SDL_Color d) { unsigned v; return sscanf(h.c_str(), "#%x", &v) == 1 ? SDL_Color{(Uint8)(v >> 16), (Uint8)(v >> 8), (Uint8)v, 255} : d; }
+static int hintL(std::string k, const std::string& s, int x) {  // dica com o botão colorido, da esquerda para a direita
+    static const std::map<std::string, SDL_Color> col{{"A", {92, 170, 60, 255}}, {"B", {200, 58, 58, 255}}, {"X", {48, 110, 200, 255}}, {"Y", {222, 170, 30, 255}}};
+    SDL_Color c = col.count(k) ? col.at(k) : SDL_Color{90, 90, 90, 255};
+    if (keyboard) { static const std::map<std::string, std::string> pc{{"A", "Enter"}, {"B", "Esc"}, {"X", "O"}, {"L", "Q"}, {"R", "E"}}; auto i = pc.find(k); if (i != pc.end()) k = i->second; }
+    int kw = std::max(30, width(k, 18, true) + 16);
+    rbox(x, 672, kw, 30, 15, c); put(k, x + kw / 2, 676, 18, INK, true, 0, 1);
+    x += kw + 10; soft(s, x, 674, 22, INK); return x + width(s, 22, false) + 30;
+}
+static std::string tileLabel(const Port& q) {
+    Installed& in = installed[q.id];
+    if (in.partial) return "INCOMPLETO";
+    if (in.present) return "INSTALADO";
+    if (q.kind == "guide") return "GUIA";
+    std::string s; for (unsigned char c : q.rail) s += (char)toupper(c);
+    return s;
+}
+static void drawTiles() {
+    const Port& p = cur(); Rail& r = rails[rail];
+    scene(p, r);
+    if (railPos < 0) railPos = (float)rail;
+    railPos += (rail - railPos) * .2f; r.pos += (r.sel - r.pos) * .22f;
+    if (std::fabs(rail - railPos) < .003f) railPos = (float)rail;
+    if (std::fabs(r.sel - r.pos) < .003f) r.pos = (float)r.sel;
+    soft("Cais", 64, 34, 26, INK, true);
+    time_t now = time(nullptr); char clock[32] = "";
+    if (tm* l = localtime(&now)) strftime(clock, sizeof clock, "%d/%m  %H:%M", l);
+    soft(clock, 1216, 36, 22, INK, false, 0, 2);
+    // abas: a escolhida sempre na mesma posição, as seguintes ao lado
+    std::vector<float> at(rails.size()); float acc = 0;
+    for (size_t i = 0; i < rails.size(); i++) { at[i] = acc; acc += width(fold(rails[i].name), 38, false) + 42; }
+    int lo = (int)std::floor(railPos), hi = std::min(lo + 1, (int)rails.size() - 1); float fr = railPos - lo;
+    float shift = at[std::max(0, lo)] * (1 - fr) + at[std::max(0, hi)] * fr;
+    for (size_t i = 0; i < rails.size(); i++) {
+        float x = 150 + at[i] - shift; std::string n = fold(rails[i].name);
+        if (x > 1290) break;
+        float a = (int)i == rail ? 1 : x < 150 ? std::max(0.f, .5f + (x - 150) / 260) : .5f;
+        if (a <= .02f) continue;
+        soft(n, (int)x, 112, 38, INK, false, 0, 0, a);
+        hits.push_back({{(int)x, 108, width(n, 38, false), 52}, [i] { if (rail != (int)i) { rail = (int)i; soundPlay(SND_CONSOLE); } }});
+    }
+    // blocos dos jogos
+    const float TW = 208, BAR = 34, CH = 277, STEP = 226, Y0 = 186; const int n = (int)r.items.size();
+    float view = n > 5 ? std::max(0.f, std::min(r.pos - 1.f, (float)n - 5)) : 0;
+    for (int i = 0; i < n; i++) {
+        float x = 64 + (i - view) * STEP;
+        if (x < -STEP || x > 1290) continue;
+        const Port& q = ports[r.items[i]]; bool on = i == r.sel;
+        float y = Y0 - (on ? 6 : 0);
+        SDL_Color c = hexColor(q.color, r.color);
+        box(x + 6, y + 8, TW, BAR + CH, {0, 0, 0, 255}, on ? 90 : 50);  // sombra
+        if (on) box(x - 4, y - 4, TW + 8, BAR + CH + 8, INK);
+        box(x, y, TW, BAR, c);
+        put(tileLabel(q), x + 10, y + 7, 17, INK, true, (int)TW - 16);
+        image(q.id + ".png", x, y + BAR, TW, CH);
+        soft(q.title, (int)x, (int)(y + BAR + CH + 14), 21, INK, on, (int)TW);
+        hits.push_back({{(int)x, (int)y, (int)TW, (int)(BAR + CH + 60)}, [i, on] { if (on) { soundPlay(SND_OK); openDetail(); } else { rails[rail].sel = i; soundPlay(SND_MOVE); } }});
+    }
+    // o escolhido, em uma linha
+    std::string sub = p.by;
+    if (r.name == "Favoritos") { char t[32]; snprintf(t, sizeof t, p.downloads >= 1000 ? "%.1f mil downloads" : "%.0f downloads", p.downloads >= 1000 ? p.downloads / 1000.0 : (double)p.downloads); sub = t; std::replace(sub.begin(), sub.end(), '.', ','); }
+    soft(sub + "  ·  " + p.desc, 64, 600, 20, INK, false, 1150);
+    SDL_LockMutex(mtx); std::string msg = resultText; SDL_UnlockMutex(mtx);
+    int x = hintL("A", "Selecionar", 64);
+    if (!query.empty() && !typing) x = hintL("B", "Limpar busca", x);
+    x = hintL("X", "Opções", x);
+    x = hintL("L", "Abas", x);
+    if (!keyboard) hintL("+", "Sair", x);
+    if (!msg.empty() && !typing) soft(msg, 1216, 674, 20, resultOk ? OKC : HOT, false, 0, 2);
+    if (typing) {
+        box(0, 0, 1280, 720, BG, 170); rbox(340, 280, 600, 130, 14, INK);
+        put("Buscar jogo", 372, 300, 22, BG, true); put(query + "|", 372, 344, 30, BG);
+    }
+}
 static void drawHome() {
+    if (blocks) { drawTiles(); return; }
     const Port& p = cur(); Rail& r = rails[rail];
     scene(p, r);
     if (railPos < 0) railPos = (float)rail;
@@ -880,6 +973,7 @@ int main(int, char**) {
     if (clocksRaised()) setClocks(0, 0, 0);  // o overclock que o Cais ligou dura só até a próxima abertura
     soundInit();
     if (FILE* q = fopen((ROOT + "/config/cais/mudo").c_str(), "rb")) { fclose(q); soundMute(true); }
+    if (FILE* q = fopen((ROOT + "/config/cais/visual-ondas").c_str(), "rb")) { fclose(q); blocks = false; }
     if (!ports.empty() && !getenv("CAIS_SCRIPT")) { intro = true; introAt = SDL_GetTicks(); soundPlay(SND_BOOT); }
 #ifdef __SWITCH__
     while (appletMainLoop() && running) {
