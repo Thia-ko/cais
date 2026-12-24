@@ -39,7 +39,6 @@ export const ports = [
  s2("mew","Mewgenics",{desc:"Perfil experimental, sem exigência de overclock. Ainda sem medições de fps.",need:"Render padrão de 1024x576.\nGere o jogo a partir do seu dump, no app do Ounce2NX para PC.",c:["#6b5a7a","#f1b9a5"],art:"cat"}),
  g("mk64","Mario Kart 64","Nintendo","HarbourMasters/SpaghettiKart","Spaghettify-*-Switch.zip",{"by":"SpaghettiKart","tag":"0.9.9.1","dest":"/switch","nro":"/switch/Spaghettify-Switch/Spaghettify.nro","full":true,"desc":"O kart do Nintendo 64 em tela larga, com mods e pistas extras.","need":"mk64.o2r gerado no PC a partir da sua ROM .z64, na pasta /switch/Spaghettify-Switch.","c":["#d4352b","#f2c14e"],"art":"wheel"}),
  g("ssb","Super Smash Bros.","Nintendo","delsonazevedo/BattleShip-Switch","BattleShip-Switch.zip",{"dest":"/","nro":"/switch/BattleShip/BattleShip.nro","full":true,"by":"BattleShip","desc":"A primeira luta da turma da Nintendo, rodando nativo.","need":"Os arquivos gerados a partir da sua ROM americana, em /switch/BattleShip.","c":["#c0392b","#f5d76e"],"art":"target"}),
- g("conker","Conker's Bad Fur Day","Nintendo","DomazinUS/CBFD-Switch","ConkerRecomp.nro",{"dest":"/switch/ConkerRecomp","nro":"/switch/ConkerRecomp/ConkerRecomp.nro","full":true,"by":"CBFD-NX","desc":"O esquilo boca suja a 60 fps, recompilado para o Switch.","need":"Sua ROM americana (Rev 0) como conker.z64 em /switch/ConkerRecomp.","c":["#8a5a2b","#e8b04a"],"art":"leaf"}),
  g("dk64","Donkey Kong 64","Nintendo","Trinalord777/DK64Recomp-NX","DK64Recomp-NX-*.zip",{"dest":"/","nro":"/switch/dk64recomp/dk64recomp.nro","full":true,"by":"DK64Recomp NX","desc":"A aventura da família Kong recompilada, com opções novas.","need":"Sua ROM americana .z64 em /switch/dk64recomp.","c":["#7a4a1c","#f2c230"],"art":"bananas"}),
  g("ww","The Wind Waker","Zelda","centollOS/SwitchWaker","SwitchWaker-*-switch.zip",{"dest":"/","nro":"/switch/switchwaker/switchwaker.nro","full":true,"by":"SwitchWaker","desc":"O Grande Mar em tela larga. A versão americana; a europeia está no repositório.","need":"Seu disco americano (GZLE01) em .iso na pasta /switch/switchwaker.","c":["#1e7fb8","#f4e3a1"],"art":"ship"}),
  g("strikers","Super Mario Strikers","Nintendo","new-coke/strikers","strikers-switch.zip",{"dest":"/","nro":"/switch/strikers/strikers.nro","full":true,"by":"new-coke","desc":"Futebol sem regras, com resolução maior e jogo online.","need":"Seu disco (.iso, .gcm, .ciso ou .gcz) em /switch/strikers.","c":["#2e8b3a","#f0f0f0"],"art":"ball"}),
@@ -55,7 +54,7 @@ export const ports = [
  g("smonks","Mortal Kombat: Shaolin Monks","Luta","Thorhax/ShaolinMonks-NX","shaolinmonks.nro",{"dest":"/switch/shaolinmonks","nro":"/switch/shaolinmonks/shaolinmonks.nro","full":true,"by":"OpenShao","desc":"Liu Kang e Kung Lao em uma aventura de pancadaria.","need":"Seu disco do Xbox (.iso) em /switch/shaolinmonks, ou os arquivos extraídos em /switch/shaolinmonks/game.","c":["#7a1d12","#e5b24a"],"art":"hand"}),
  g("bo2","Call of Duty: Black Ops II (Zumbis)","Tiro","AlvaroEPena/bo2-360-nx","bo2-360-nx-switch-PGO-NRO.zip",{"dest":"/","nro":"/switch/bo2zm/bo2zm.nro","full":true,"by":"bo2-360-nx","desc":"O modo zumbi do Black Ops II.","need":"Os arquivos do seu disco, extraídos no PC com o extrator do projeto, na pasta /switch/bo2zm.","c":["#2c2c2c","#e0a43a"],"art":"target"}),
  g("mk9","Mortal Kombat Komplete Edition","Luta","Thorhax/mk9-nx","mk9.nro",{"dest":"/switch/mk9-nx","nro":"/switch/mk9-nx/mk9-nx.nro","full":true,"rename":"mk9-nx.nro","by":"mk9-nx","desc":"O Mortal Kombat de 2011, com todos os lutadores extras.","need":"No PC: o instalador do projeto gera a pasta a partir da sua .iso. Copie a pasta mk9-nx para /switch.","c":["#5c0f0f","#e6b422"],"art":"hand"}),
- g("skate3","Skate 3","Esporte","JohnUzoka/skate-3-rust-engine-nx","skate3rust.nro",{"dest":"/switch/skate3rust","nro":"/switch/skate3rust/skate3rust.nro","full":true,"by":"skate3-rust","desc":"Port Stable de Skate 3: manobras com o analógico em Port Carverton.","need":"Os arquivos do seu disco do Xbox 360, preparados no PC conforme o guia do projeto, em /switch/skate3rust.","c":["#1f6f8b","#f2f2f2"],"art":"hills"}),
+ g("skate3","Skate 3","Esporte","JohnUzoka/skate-3-rust-engine-nx","skate3rust.nro",{"dest":"/switch/skate3rust","nro":"/switch/skate3rust/skate3rust.nro","full":true,"by":"skate3-rust","desc":"Manobras com o analógico em Port Carverton.","need":"Os arquivos do seu disco do Xbox 360, preparados no PC conforme o guia do projeto, em /switch/skate3rust.","c":["#1f6f8b","#f2f2f2"],"art":"hills"}),
  g("deadpool","Deadpool","Ação","BanhMi93P/deadpool-nx","deadpool-nx-*.zip",{"dest":"/","nro":"/switch/deadpool-nx/deadpool.nro","full":true,"by":"deadpool-nx","desc":"O mercenário tagarela, recompilado. Download grande (225 MB).","need":"Seus arquivos do Xbox 360 (default.xex e TransGame) em /switch/deadpool-nx/game.","c":["#9b111e","#1a1a1a"],"art":"sword"}),
  g("sdogs","Sleeping Dogs","Ação","BanhMi93P/sleeping-dogs-nx","sleeping-dogs-nx-*.zip",{"dest":"/","nro":"/switch/Sleeping_Dogs-nx/Sleeping_Dogs-nx.nro","full":true,"by":"sleeping-dogs-nx","desc":"Policial infiltrado nas tríades de Hong Kong.","need":"Seus arquivos do Xbox 360 em /switch/Sleeping_Dogs-nx/game e a Title Update 1 em /switch/Sleeping_Dogs-nx/update.","c":["#1d2b3a","#e04e39"],"art":"dusk"}),
  g("nfsmw","Need for Speed: Most Wanted","Corrida","StevensND/nfsmw-nx","nfsmw-nx.nro",{"dest":"/switch/nfsmw-nx","nro":"/switch/nfsmw-nx/nfsmw-nx.nro","full":true,"by":"nfsmw-nx","desc":"Fuja da polícia em Rockport. Uma versão serve para todas as edições.","need":"No PC: o instalador do projeto prepara a pasta a partir da sua .iso. Copie a pasta nfsmw-nx para /switch.","c":["#2a2a2a","#a6d63a"],"art":"wheel"}),
@@ -70,7 +69,7 @@ export const ports = [
 ];
 // Console de lançamento de cada jogo, na ordem do menu: nome|ícone|ano|cor
 const consoles=[
- ["Nintendo 64|n64|1996|#1f5f4a",["soh","2ship","ghost","dock","pd","mk64","ssb","conker","dk64"]],
+ ["Nintendo 64|n64|1996|#1f5f4a",["soh","2ship","ghost","dock","pd","mk64","ssb","dk64"]],
  ["GameCube|gc|2001|#4a3a86",["dusk","ww","mkdd","acgc","strikers"]],
  ["Wii|wii|2006|#3d8fc4",["nsmbw"]],
  ["Game Boy Advance|gba|2001|#3a4fa0",["tmc"]],
@@ -115,7 +114,7 @@ const gfx={
 const check={soh:["oot.o2r|oot-mq.o2r"],"2ship":["mm.o2r"],ghost:["*.z64"],dock:["bk.o2r"],pd:["data/pd.ntsc-final.z64"],dusk:["game.iso"],
  mkdd:["*.iso|*.gcm|*.ciso|*.rvz"],acgc:["*.iso|*.gcm|*.ciso"],tmc:["*.gba"],s3air:["*.bin|*.md|*.gen"],fh2:["ANIM","DATA","MAPS","MUSIC"],
  oot3d:["*"],gtasa:["*"],unleashed:["*"],hl2:["*"],orct2:["*"],
- mk64:["mk64.o2r|*.z64"],ssb:["*"],conker:["conker.z64"],dk64:["*.z64"],ww:["*.iso|*.gcm|*.rvz|*.ciso"],strikers:["*.iso|*.gcm|*.ciso|*.gcz|files"],
+ mk64:["mk64.o2r|*.z64"],ssb:["*"],dk64:["*.z64"],ww:["*.iso|*.gcm|*.rvz|*.ciso"],strikers:["*.iso|*.gcm|*.ciso|*.gcz|files"],
  nsmbw:["*.iso|*.ciso|*.wbfs|*.wia|*.rvz|discs"],tk3:["disc"],gow:["*"],halo:["halo.iso|halo.xiso|maps"],
  nfsu2:["game/default.xbe"],nfsc:["game/default.xbe"],nfsu1:["game/default.xbe"],b3:["game/default.xbe"],black:["game|*.iso"],smonks:["*.iso|game"],
  bo2:["*"],mk9:["game_root"],skate3:["*"],deadpool:["game/default.xex|game_root/default.xex"],sdogs:["game/default.xex|game_root/default.xex"],
@@ -164,7 +163,7 @@ const covers={
  hl2:st(220),gtasa:st(12120),orct2:st(285330),ottd:st(1536610),mew:st(686060),srb2:hb("sonicroboblast2"),srb2k:hb("SRB2Kart"),
  ootr:wk("en/7/7a/OcarinaofTime2026.jpeg"),bananza:wk("en/0/01/Donkey_Kong_Bananza_updated_box_art.png"),pokopia:wk("en/6/6a/Pok%C3%A9mon_Pokopia_box_art.png"),mtf:wk("en/thumb/1/1a/MarioTennisFever.webp/330px-MarioTennisFever.webp.png"),ff:wk("en/0/03/FAST_Fusion.jpg"),
  nxe:wk("en/8/83/Cave_Story_title_screen.png"),smw:gh("mmatyas/supermariowar/HEAD/docs/gfx/docs/splash.png"),"2048":gh("gabrielecirulli/2048/HEAD/meta/apple-touch-startup-image-640x920.png"),
- mk64:lr(N64,"Mario Kart 64 (USA)"),ssb:lr(N64,"Super Smash Bros. (USA)"),conker:lr(N64,"Conker's Bad Fur Day (USA)"),dk64:lr(N64,"Donkey Kong 64 (USA)"),
+ mk64:lr(N64,"Mario Kart 64 (USA)"),ssb:lr(N64,"Super Smash Bros. (USA)"),dk64:lr(N64,"Donkey Kong 64 (USA)"),
  ww:lr(GC,"Legend of Zelda, The - The Wind Waker (USA)"),strikers:lr(GC,"Super Mario Strikers (USA)"),nsmbw:lr("Nintendo_-_Wii","New Super Mario Bros. Wii (USA)"),
  tk3:lr("Sony_-_PlayStation","Tekken 3 (USA)"),gow:wk("en/5/5d/God_of_War_Collection_Cover.jpg"),
  halo:lr(XB,"Halo - Combat Evolved (USA)"),nfsu2:lr(XB,"Need for Speed - Underground 2 (USA)"),nfsc:lr(XB,"Need for Speed - Carbon (USA)"),nfsu1:lr(XB,"Need for Speed - Underground (USA)"),

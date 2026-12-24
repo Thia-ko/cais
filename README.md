@@ -13,7 +13,11 @@ Os jogos ficam separados pelo console em que saíram: esquerda e direita trocam 
 `docker build -t cais-win -f docker/windows.Dockerfile docker` e depois `./run.sh win` geram `build/Cais-Windows/Cais.exe`. Teclas: setas, Enter, Esc, O (opções), F (buscar), F5 (capas), M (som) e F11 (tela cheia). Os downloads vão para a pasta `cartao-sd`, ao lado do programa.
 
 ## Quais ports entram
-O catálogo tem 58 ports. Os novos vêm da lista [SwitchPorts](https://github.com/robzilla10001/SwitchPorts), escolhidos pelo número de downloads da versão de Switch. Cada um precisa ter o código aberto, um lançamento publicado pelo próprio autor com assinatura sha256, e usar a sua própria cópia do jogo. Ficam de fora os que trazem arquivos do jogo no pacote, os que dependem de código descompilado do jogo e os que só rodam no Switch 2. O código de cada port é conferido antes de entrar, procurando acesso a partes sensíveis do sistema e conexões estranhas.
+O catálogo tem 57 entradas. As mais novas vêm da lista [SwitchPorts](https://github.com/robzilla10001/SwitchPorts), pela ordem de downloads da versão de Switch. Para entrar, o port precisa ter o código-fonte publicado, um arquivo lançado no repositório do autor com assinatura sha256, e exigir a sua própria cópia do jogo. Pacotes com imagens, sons ou outros arquivos originais do jogo ficam de fora.
+
+Muitos ports são feitos por descompilação ou recompilação do jogo original, e alguns pacotes (Deadpool, Sleeping Dogs, Asura's Wrath, Fallout: New Vegas e God of War) incluem shaders já convertidos. O Cais só aponta para o que cada autor publicou.
+
+Antes de entrar, o código passa por uma busca automática por acesso a partes sensíveis do sistema. Isso não é uma auditoria completa e não garante que o arquivo publicado foi gerado daquele mesmo código.
 
 ## Favoritos
 A primeira aba mostra os ports mais baixados pela comunidade: a soma dos downloads da versão de Switch nos lançamentos do GitHub e o contador da Homebrew App Store. Os números são do dia em que a versão do Cais foi feita (`node tools/downloads.mjs` atualiza). Guias do Ounce2NX ficam de fora, porque contariam o conversor e não o jogo.

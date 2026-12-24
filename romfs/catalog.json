@@ -202,28 +202,6 @@
    "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/HEAD/Named_Boxarts/Super%20Smash%20Bros.%20(USA).png"
   },
   {
-   "id": "conker",
-   "title": "Conker's Bad Fur Day",
-   "rail": "Nintendo 64",
-   "kind": "github",
-   "repo": "DomazinUS/CBFD-Switch",
-   "asset": "ConkerRecomp.nro",
-   "dest": "/switch/ConkerRecomp",
-   "nro": "/switch/ConkerRecomp/ConkerRecomp.nro",
-   "full": true,
-   "by": "CBFD-NX",
-   "desc": "O esquilo boca suja a 60 fps, recompilado para o Switch.",
-   "need": "Sua ROM americana (Rev 0) como conker.z64 em /switch/ConkerRecomp.",
-   "series": "Nintendo",
-   "check": [
-    "conker.z64"
-   ],
-   "downloads": 1518,
-   "color": "#8a5a2b",
-   "accent": "#e8b04a",
-   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/HEAD/Named_Boxarts/Conker's%20Bad%20Fur%20Day%20(USA).png"
-  },
-  {
    "id": "dk64",
    "title": "Donkey Kong 64",
    "rail": "Nintendo 64",
@@ -852,7 +830,7 @@
    "nro": "/switch/skate3rust/skate3rust.nro",
    "full": true,
    "by": "skate3-rust",
-   "desc": "Port Stable de Skate 3: manobras com o analógico em Port Carverton.",
+   "desc": "Manobras com o analógico em Port Carverton.",
    "need": "Os arquivos do seu disco do Xbox 360, preparados no PC conforme o guia do projeto, em /switch/skate3rust.",
    "series": "Esporte",
    "check": [
