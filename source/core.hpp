@@ -7,6 +7,7 @@
 
 struct Port {
     std::string id, title, rail, kind, by, desc, need, repo, tag, asset, name, dest, rename, nro, color, accent, cover, series, perf, gfx, clocks, extra, tagPrefix;
+    std::vector<std::string> check;  // arquivos do jogo que precisam estar na pasta do port
     long long downloads = 0;
     int strip = 0;
     bool full = false, ready = false, oc = false;
@@ -54,6 +55,8 @@ std::string readSetting(const std::string& id, const std::string& key);
 void writeSetting(const std::string& id, const std::string& key, const std::string& value);
 std::vector<std::string> gfxNames(const Port& p);
 std::string applyGfx(const Port& p, const std::string& nroAt, int preset);  // "" = sucesso
+// 1: tem tudo, 0: falta algo, 2: há arquivos seus mas não dá para saber se estão certos, -1: nada a conferir
+int checkFiles(const Port& p, const std::string& at);
 std::string nroVersion(const std::string& path);   // versão gravada no .nro
 std::string latestTag(const std::string& repo);    // tag do lançamento mais novo no GitHub
 bool wildcard(const char* pat, const char* s);

@@ -270,7 +270,7 @@ static void startRemove(const Port& p, const std::string& at, bool keep) {
 // ---------------------------------------------------------------- estado
 struct Rail { std::string name; std::vector<int> items; int sel = 0; float pos = 0; std::string icon, year; SDL_Color color{40, 60, 90, 255}; };
 static std::vector<Port> ports; static std::vector<std::string> railNames;
-static std::map<std::string, Installed> installed; static std::map<std::string, size_t> saveCount;
+static std::map<std::string, Installed> installed; static std::map<std::string, int> fileState; static std::map<std::string, size_t> saveCount;
 static std::vector<Rail> rails;
 static bool blocks = true;  // visual de blocos; o de ondas continua em Opções
 static int rail = 0, button = 0; static bool detail = false, confirm = false, running = true;
@@ -292,6 +292,7 @@ static void rebuild() {
         if (!in.present && f != elsewhere.end()) { in.present = in.outside = true; in.at = f->second; }
         installed[p.id] = in;
         saveCount[p.id] = in.present ? findSaves(p, in.at).size() : 0;
+        fileState[p.id] = in.present ? checkFiles(p, in.at) : -1;
     }
     rails.clear();
     auto add = [&](const std::string& spec, std::function<bool(const Port&)> f) {  // nome|ícone|ano|cor
@@ -322,7 +323,7 @@ struct Btn { std::string label; int act; };  // 0 espera 1 abrir 2 instalar 3 re
 static std::vector<Btn> infoButtons(const Port& p) {
     std::vector<Btn> b;
     if (!p.perf.empty()) b.push_back({"Desempenho", 5});
-    if (!p.need.empty()) b.push_back({"Como preparar", 6});
+    if (!p.need.empty() && p.kind == "guide") b.push_back({"Como gerar o jogo", 6});  // nos outros, o que falta aparece na própria tela
     if (p.kind != "guide" || !p.clocks.empty()) b.push_back({"Ajustes", 10});
     if (p.kind != "guide" && installed[p.id].present) b.push_back({"Saves", 12});
     return b;
@@ -470,6 +471,7 @@ static void act(int a) {
 }
 static std::string o2nHave, o2nLatest; static bool o2nAsked = false;  // Ounce2NX: o do cartão e o mais novo (protegido por mtx)
 static void openDetail() {
+    { const Port& q = cur(); Installed& in = installed[q.id]; fileState[q.id] = in.present ? checkFiles(q, in.at) : -1; }
     if (cur().kind == "guide") {
         o2nHave = nroVersion(ROOT + "/switch/ounce2nx/Ounce2NX.nro");
         if (!o2nAsked) { o2nAsked = true; push([] { std::string t = latestTag("traumzip/Ounce2NX"); SDL_LockMutex(mtx); o2nLatest = t; SDL_UnlockMutex(mtx); }); }
@@ -641,6 +643,7 @@ static int hintL(std::string k, const std::string& s, int x) {  // dica com o bo
 static std::string tileLabel(const Port& q) {
     Installed& in = installed[q.id];
     if (in.partial) return "INCOMPLETO";
+    if (in.present && fileState[q.id] == 0) return "FALTA O JOGO";
     if (in.present) return "INSTALADO";
     if (q.kind == "guide") return "GUIA";
     std::string s; for (unsigned char c : q.rail) s += (char)toupper(c);
@@ -786,8 +789,8 @@ static void drawDetail() {
     }
     soft(line, x, y, 21, DIM, false, 760); y += 44;
     y += soft(p.desc, x, y, 24, INK, false, 700) + 8;
-    if (p.kind != "guide" && !p.ready) soft("Precisa dos arquivos do seu jogo.", x, y, 20, DIM);
-    y = std::max(y + 48, 312);
+    if (p.kind != "guide" && !p.ready && !p.need.empty()) y += soft("Precisa de: " + p.need, x, y, 20, DIM, false, 760);
+    y = std::max(y + 26, 312);
     SDL_LockMutex(mtx); std::string stage = stageText, msg = resultText; bool good = resultOk; SDL_UnlockMutex(mtx);
     int e = 1232;
     if (busy) {
@@ -817,7 +820,17 @@ static void drawDetail() {
         else m = "Seu Ounce2NX: " + bare(have) + ". Já saiu a " + bare(last) + ": atualize no PC e refaça o jogo.";
     }
     if (m.empty() && in.outside) { m = "Já está no cartão, em " + in.at + "."; okm = true; }
-    if (m.empty() && in.tracked && r.done && !in.partial) { m = in.version == r.version ? "Você tem a versão mais nova." : "Há uma versão nova."; okm = true; }
+    if (m.empty() && in.tracked && r.done && !in.partial && in.version != r.version) { m = "Há uma versão nova."; okm = true; }
+    if (m.empty() && in.present && !in.partial && p.kind != "guide") {
+        int st = fileState[p.id];
+        if (st == 0) m = "Falta o arquivo do jogo. Coloque o que está escrito acima e volte aqui.";
+        else if (st == 2) { m = "Achei arquivos seus na pasta do port. Se ele não abrir, confira o que está escrito acima."; okm = true; }
+        else { m = "Pronto para jogar."; okm = true; }
+#ifdef __SWITCH__
+        if (p.full && appletGetAppletType() != AppletType_Application && st != 0) { m = "Pronto, mas abra o Cais segurando R sobre um jogo: pelo Álbum falta memória para este port."; okm = false; }
+#endif
+    }
+    if (m.empty() && in.tracked && r.done && !in.partial) { m = "Você tem a versão mais nova."; okm = true; }
     if (!m.empty()) soft(m, x, 616, 20, okm ? OKC : HOT, false, 776);
     if (!b.empty()) e = hint("A", "Escolher", e);
     hint("B", "Voltar", e);

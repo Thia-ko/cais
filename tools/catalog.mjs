@@ -79,6 +79,10 @@ const gfx={
       {name:"Mais fluido (30 fps)",file:"shipofharkinian.json",set:{[SOH+"InterpolationFPS"]:30,[SOH+"InternalResolution"]:null}},
       {name:"Economia de bateria",file:"shipofharkinian.json",set:{[SOH+"InterpolationFPS"]:null,[SOH+"InternalResolution"]:"f:0.75"}}],
 };
+const check={soh:["oot.o2r|oot-mq.o2r"],"2ship":["mm.o2r"],ghost:["*.z64"],dock:["bk.o2r"],pd:["data/pd.ntsc-final.z64"],dusk:["game.iso"],
+ mkdd:["*.iso|*.gcm|*.ciso|*.rvz"],acgc:["*.iso|*.gcm|*.ciso"],tmc:["*.gba"],s3air:["*.bin|*.md|*.gen"],fh2:["ANIM","DATA","MAPS","MUSIC"],
+ oot3d:["*"],gtasa:["*"],unleashed:["*"],hl2:["*"],orct2:["*"]};
+for(const p of ports)if(check[p.id])p.check=check[p.id];
 // Clocks dos guias, no formato CPU|GPU|RAM em MHz
 const clocks={bananza:"1581|614|1600",ootr:"1785|614|1600"};
 for(const p of ports){if(gfx[p.id])p.gfx=gfx[p.id];if(clocks[p.id])p.clocks=clocks[p.id]}

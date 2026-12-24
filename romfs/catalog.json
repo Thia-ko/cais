@@ -27,6 +27,9 @@
    "desc": "O clássico do Nintendo 64 rodando nativo, com tela larga, mods e muitas melhorias opcionais.",
    "need": "oot.o2r em /switch/soh, gerado no PC a partir da sua ROM.",
    "series": "Zelda",
+   "check": [
+    "oot.o2r|oot-mq.o2r"
+   ],
    "gfx": [
     {
      "name": "Original (20 fps)",
@@ -72,6 +75,9 @@
    "desc": "Três dias até a lua cair. Port nativo com giroscópio e vibração.",
    "need": "mm.o2r em /switch/2ship-switch, gerado no PC com a versão 5.0.1.",
    "series": "Zelda",
+   "check": [
+    "mm.o2r"
+   ],
    "downloads": 1524,
    "color": "#4b2a63",
    "accent": "#e2793f",
@@ -92,6 +98,9 @@
    "desc": "O castelo e seus quadros em tela larga.",
    "need": "Sua ROM americana ou japonesa em .z64.",
    "series": "Nintendo",
+   "check": [
+    "*.z64"
+   ],
    "downloads": 2920,
    "color": "#2f62b5",
    "accent": "#f2c230",
@@ -112,6 +121,9 @@
    "desc": "O urso e o pássaro em um port nativo do projeto Lighthouse.",
    "need": "bk.o2r em /switch/Lighthouse, gerado no PC.",
    "series": "Nintendo",
+   "check": [
+    "bk.o2r"
+   ],
    "downloads": 1613,
    "color": "#2b7f94",
    "accent": "#f28c38",
@@ -133,6 +145,9 @@
    "desc": "Espionagem do Nintendo 64 com mira moderna e alta resolução.",
    "need": "pd.ntsc-final.z64 em /switch/perfectdark/data.",
    "series": "Nintendo",
+   "check": [
+    "data/pd.ntsc-final.z64"
+   ],
    "downloads": 1205,
    "color": "#24262e",
    "accent": "#e0463f",
@@ -152,6 +167,9 @@
    "desc": "Link, Midna e o reino do crepúsculo.",
    "need": "Sua ISO, com o nome game.iso, em /switch/dusklight.",
    "series": "Zelda",
+   "check": [
+    "game.iso"
+   ],
    "perf": "Quadros|30 fps constantes, segundo o autor\nResolução|720p no portátil",
    "downloads": 2581,
    "color": "#59402f",
@@ -172,6 +190,9 @@
    "desc": "Dois pilotos por kart, texturas HD, itens novos e suporte a mods.",
    "need": "Seu disco americano (GM4E01) em /switch/MKDD-NX.",
    "series": "Nintendo",
+   "check": [
+    "*.iso|*.gcm|*.ciso|*.rvz"
+   ],
    "downloads": 13801,
    "color": "#c43a2b",
    "accent": "#ffd34e",
@@ -191,6 +212,9 @@
    "desc": "A primeira vila, do GameCube, rodando nativa.",
    "need": "Seu disco americano (GAFE01) em .iso, .gcm ou .ciso, na pasta do port.",
    "series": "Nintendo",
+   "check": [
+    "*.iso|*.gcm|*.ciso"
+   ],
    "downloads": 527,
    "color": "#3c8f6b",
    "accent": "#f3d7a0",
@@ -211,6 +235,9 @@
    "desc": "A aventura em miniatura do Game Boy Advance, recompilada para rodar sem emulador.",
    "need": "Sua ROM americana (.gba) em /switch/tmc. O nome não importa.",
    "series": "Zelda",
+   "check": [
+    "*.gba"
+   ],
    "downloads": 1031,
    "color": "#3f7d2c",
    "accent": "#e6503c",
@@ -230,6 +257,9 @@
    "desc": "A versão do 3DS, com toque na tela e importação do cartucho na primeira abertura.",
    "need": "Dump descriptografado do seu cartucho em /switch/oot3dre.",
    "series": "Zelda",
+   "check": [
+    "*"
+   ],
    "downloads": 7712,
    "color": "#15616b",
    "accent": "#f0c65a",
@@ -356,6 +386,9 @@
    "desc": "Sonic 3 & Knuckles refeito em tela larga, com trilha remasterizada e mods.",
    "need": "Sua ROM de Sonic 3 & Knuckles na pasta do port.",
    "series": "Sonic",
+   "check": [
+    "*.bin|*.md|*.gen"
+   ],
    "downloads": 43308,
    "color": "#1577b8",
    "accent": "#f7d23e",
@@ -375,6 +408,9 @@
    "desc": "CJ volta para Los Santos.",
    "need": "Os arquivos do seu jogo de Android em /switch/gtasa. Veja o guia no GitHub do port.",
    "series": "PC",
+   "check": [
+    "*"
+   ],
    "downloads": 3274,
    "color": "#a8452c",
    "accent": "#f6b95b",
@@ -394,6 +430,9 @@
    "desc": "Dia de velocidade, noite de lobisomem.",
    "need": "Os arquivos do seu jogo de Xbox 360 na pasta do port.",
    "series": "Sonic",
+   "check": [
+    "*"
+   ],
    "perf": "Peso|Alto\nOverclock|Moderado ajuda",
    "downloads": 1530,
    "color": "#1c4fa0",
@@ -414,6 +453,9 @@
    "desc": "Gordon Freeman chega a City 17.",
    "need": "Os dados do seu jogo e as bibliotecas do app Android. Veja o guia no GitHub do port.",
    "series": "PC",
+   "check": [
+    "*"
+   ],
    "downloads": 2648,
    "color": "#5b4a35",
    "accent": "#f08a24",
@@ -431,6 +473,12 @@
    "desc": "Estratégia por turnos com motor novo e suporte a toque.",
    "need": "As pastas ANIM, DATA, MAPS e MUSIC do seu jogo em /switch/fheroes2.",
    "series": "PC",
+   "check": [
+    "ANIM",
+    "DATA",
+    "MAPS",
+    "MUSIC"
+   ],
    "downloads": 10636,
    "color": "#6d2f2f",
    "accent": "#e2b75a",
@@ -448,6 +496,9 @@
    "desc": "Monte o parque e as montanhas-russas com o motor aberto OpenRCT2.",
    "need": "Os arquivos do RollerCoaster Tycoon 2 original.",
    "series": "PC",
+   "check": [
+    "*"
+   ],
    "downloads": 12303,
    "color": "#2a7f62",
    "accent": "#f25f5c",

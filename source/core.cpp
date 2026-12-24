@@ -14,6 +14,7 @@
 #include <unistd.h>
 #include <strings.h>
 #include <cctype>
+#include <sstream>
 #include <cstdlib>
 #ifdef _WIN32
 #include <windows.h>
@@ -70,6 +71,7 @@ std::vector<Port> loadCatalog(const std::string& path, std::vector<std::string>&
         p.by = str(v, "by"); p.desc = str(v, "desc"); p.need = str(v, "need"); p.repo = str(v, "repo");
         p.tag = str(v, "tag"); p.asset = str(v, "asset"); p.name = str(v, "name"); p.dest = str(v, "dest");
         p.rename = str(v, "rename"); p.nro = str(v, "nro"); p.color = str(v, "color"); p.accent = str(v, "accent"); p.cover = str(v, "cover"); p.series = str(v, "series"); p.perf = str(v, "perf"); p.clocks = str(v, "clocks"); p.tagPrefix = str(v, "tag_prefix");
+        { size_t i; json_t* c; json_array_foreach(json_object_get(v, "check"), i, c) if (json_is_string(c)) p.check.push_back(json_string_value(c)); }
         if (json_t* x = json_object_get(v, "extra")) { char* d = json_dumps(x, JSON_COMPACT); if (d) { p.extra = d; free(d); } } p.downloads = (long long)json_integer_value(json_object_get(v, "downloads"));
         if (json_t* g = json_object_get(v, "gfx")) { char* d = json_dumps(g, JSON_COMPACT); if (d) { p.gfx = d; free(d); } }
         p.strip = (int)json_integer_value(json_object_get(v, "strip"));
@@ -413,6 +415,38 @@ static std::string nacpField(const std::string& path, bool version) {  // nome o
     return name;
 }
 static std::string nacpName(const std::string& path) { return nacpField(path, false); }
+static std::string lower(std::string s) { for (auto& c : s) c = (char)tolower((unsigned char)c); return s; }
+static bool hasMatch(const std::string& dir, const std::string& pat) {  // sem diferença de maiúsculas
+    DIR* d = opendir((ROOT + dir).c_str()); if (!d) return false;
+    bool ok = false; std::string lp = lower(pat);
+    while (dirent* e = readdir(d)) if (e->d_name[0] != '.' && wildcard(lp.c_str(), lower(e->d_name).c_str())) { ok = true; break; }
+    closedir(d); return ok;
+}
+int checkFiles(const Port& p, const std::string& at) {
+    if (p.check.empty()) return -1;
+    std::string dir = at.substr(0, at.rfind('/'));
+    if (p.check.size() == 1 && p.check[0] == "*") {
+        Installed in = readInstalled(p); std::set<std::string> mine(in.files.begin(), in.files.end());
+        DIR* d = opendir((ROOT + dir).c_str()); if (!d) return 0;
+        bool any = false;
+        while (dirent* e = readdir(d)) {
+            std::string n = e->d_name, r = dir + "/" + n, l = lower(n);
+            if (n[0] == '.' || mine.count(r) || (l.size() > 4 && l.compare(l.size() - 4, 4, ".nro") == 0)) continue;
+            if (l.size() > 5 && (l.compare(l.size() - 5, 5, ".json") == 0 || l.compare(l.size() - 4, 4, ".ini") == 0 || l.compare(l.size() - 4, 4, ".log") == 0)) continue;  // configurações que o port cria sozinho
+            any = true; break;
+        }
+        closedir(d); return any ? 2 : 0;
+    }
+    for (auto& group : p.check) {
+        bool ok = false; std::stringstream ss(group); std::string alt;
+        while (!ok && std::getline(ss, alt, '|')) {
+            size_t s = alt.rfind('/');
+            ok = s == std::string::npos ? hasMatch(dir, alt) : hasMatch(dir + "/" + alt.substr(0, s), alt.substr(s + 1));
+        }
+        if (!ok) return 0;
+    }
+    return 1;
+}
 std::string nroVersion(const std::string& path) { return nacpField(path, true); }
 std::string latestTag(const std::string& repo) {
     std::string body; Sink k; k.s = &body; k.max = 4 << 20;
