@@ -37,18 +37,51 @@ export const ports = [
  s2("mtf","Mario Tennis Fever",{desc:"Roda bem a 30 fps sem overclock.",need:"Render padrão de 960x540.\nGere o jogo a partir do seu dump, no app do Ounce2NX para PC.",c:["#c8402f","#d8e84a"],art:"ball"}),
  s2("ff","Fast Fusion",{desc:"Tem perfil pronto e não exige overclock. Ainda sem medições de fps.",need:"Render padrão de 960x540.\nGere o jogo a partir do seu dump, no app do Ounce2NX para PC.",c:["#1f3f77","#ff5d5d"],art:"ship"}),
  s2("mew","Mewgenics",{desc:"Perfil experimental, sem exigência de overclock. Ainda sem medições de fps.",need:"Render padrão de 1024x576.\nGere o jogo a partir do seu dump, no app do Ounce2NX para PC.",c:["#6b5a7a","#f1b9a5"],art:"cat"}),
+ g("mk64","Mario Kart 64","Nintendo","HarbourMasters/SpaghettiKart","Spaghettify-*-Switch.zip",{"by":"SpaghettiKart","tag":"0.9.9.1","dest":"/switch","nro":"/switch/Spaghettify-Switch/Spaghettify.nro","full":true,"desc":"O kart do Nintendo 64 em tela larga, com mods e pistas extras.","need":"mk64.o2r gerado no PC a partir da sua ROM .z64, na pasta /switch/Spaghettify-Switch.","c":["#d4352b","#f2c14e"],"art":"wheel"}),
+ g("ssb","Super Smash Bros.","Nintendo","delsonazevedo/BattleShip-Switch","BattleShip-Switch.zip",{"dest":"/","nro":"/switch/BattleShip/BattleShip.nro","full":true,"by":"BattleShip","desc":"A primeira luta da turma da Nintendo, rodando nativo.","need":"Os arquivos gerados a partir da sua ROM americana, em /switch/BattleShip.","c":["#c0392b","#f5d76e"],"art":"target"}),
+ g("conker","Conker's Bad Fur Day","Nintendo","DomazinUS/CBFD-Switch","ConkerRecomp.nro",{"dest":"/switch/ConkerRecomp","nro":"/switch/ConkerRecomp/ConkerRecomp.nro","full":true,"by":"CBFD-NX","desc":"O esquilo boca suja a 60 fps, recompilado para o Switch.","need":"Sua ROM americana (Rev 0) como conker.z64 em /switch/ConkerRecomp.","c":["#8a5a2b","#e8b04a"],"art":"leaf"}),
+ g("dk64","Donkey Kong 64","Nintendo","Trinalord777/DK64Recomp-NX","DK64Recomp-NX-*.zip",{"dest":"/","nro":"/switch/dk64recomp/dk64recomp.nro","full":true,"by":"DK64Recomp NX","desc":"A aventura da família Kong recompilada, com opções novas.","need":"Sua ROM americana .z64 em /switch/dk64recomp.","c":["#7a4a1c","#f2c230"],"art":"bananas"}),
+ g("ww","The Wind Waker","Zelda","centollOS/SwitchWaker","SwitchWaker-*-switch.zip",{"dest":"/","nro":"/switch/switchwaker/switchwaker.nro","full":true,"by":"SwitchWaker","desc":"O Grande Mar em tela larga. A versão americana; a europeia está no repositório.","need":"Seu disco americano (GZLE01) em .iso na pasta /switch/switchwaker.","c":["#1e7fb8","#f4e3a1"],"art":"ship"}),
+ g("strikers","Super Mario Strikers","Nintendo","new-coke/strikers","strikers-switch.zip",{"dest":"/","nro":"/switch/strikers/strikers.nro","full":true,"by":"new-coke","desc":"Futebol sem regras, com resolução maior e jogo online.","need":"Seu disco (.iso, .gcm, .ciso ou .gcz) em /switch/strikers.","c":["#2e8b3a","#f0f0f0"],"art":"ball"}),
+ g("nsmbw","New Super Mario Bros. Wii","Nintendo","timschneeb/nsmbw-nx","NSMBW-switch.zip",{"dest":"/","nro":"/switch/nsmbw/launcher.nro","full":true,"by":"nsmbw-nx","desc":"Mario em 2D com até quatro jogadores. A primeira abertura leva de 5 a 10 minutos.","need":"Seu disco americano revisão 1 (SMNE01) em .iso, .wbfs, .rvz, .ciso ou .wia, em /switch/nsmbw.","c":["#d8322b","#4aa3df"],"art":"blocks"}),
+ g("tk3","Tekken 3","Luta","markaurel13/tekken3-nx","tekken3_nx.nro",{"dest":"/switch/tekken3","nro":"/switch/tekken3/tekken3_nx.nro","full":true,"by":"tekken3-nx","desc":"O clássico de luta do PlayStation, com filtros e resolução maior.","need":"Seu disco americano (.cue e .bin, .iso ou .chd) em /switch/tekken3/disc.","c":["#3a3f8f","#e2b23c"],"art":"hand"}),
+ g("gow","God of War Collection","Ação","gerisson1996/gow-collection-nx","gow-nx.zip",{"dest":"/switch/gow-nx","nro":"/switch/gow-nx/gow-nx.nro","full":true,"by":"gow-collection-nx","desc":"God of War I e II, a partir da coletânea do PS Vita.","need":"Sua cópia da coletânea do PS Vita (PCSA00126 e o work.bin), preparada no PC, em /switch/gow-nx.","c":["#8c1c13","#e0b04f"],"art":"sword"}),
+ g("halo","Halo: Combat Evolved","Tiro","thelinkin3000/SlipstreamCE","halo-switch-release.zip",{"dest":"/switch/halo","nro":"/switch/halo/halo.nro","full":true,"by":"SlipstreamCE","desc":"Master Chief no portátil, com a campanha completa.","need":"Seu disco do Xbox (.iso ou .xiso) como halo.iso em /switch/halo.","c":["#3f6b3a","#b8c97a"],"art":"rings"}),
+ g("nfsu2","Need for Speed: Underground 2","Corrida","antoxa2584x/nfsu2-sw","nfsu2x.zip",{"dest":"/switch/nfsu2x","nro":"/switch/nfsu2x/nfsu2x.nro","full":true,"by":"nfsu2-sw","desc":"Bayview à noite, carros tunados e corridas de rua.","need":"Seu disco do Xbox extraído (não a ISO) em /switch/nfsu2x/game.","c":["#2b3a8c","#5fd3f3"],"art":"wheel"}),
+ g("nfsc","Need for Speed: Carbon","Corrida","antoxa2584x/nfsc-sw","nfscx.zip",{"dest":"/switch/nfscx","nro":"/switch/nfscx/nfscx.nro","full":true,"by":"nfsc-sw","desc":"Corridas nos cânions e disputa de território com a sua equipe.","need":"Seu disco do Xbox extraído (não a ISO) em /switch/nfscx/game.","c":["#1c1c1c","#e67e22"],"art":"mountain"}),
+ g("nfsu1","Need for Speed: Underground","Corrida","antoxa2584x/nfsu1-sw","nfsu1x.zip",{"dest":"/switch/nfsu1x","nro":"/switch/nfsu1x/nfsu1x.nro","full":true,"by":"nfsu1-sw","desc":"O primeiro Underground, com drift, arrancadas e neon.","need":"Seu disco do Xbox extraído (não a ISO) em /switch/nfsu1x/game.","c":["#3b2a6b","#3ee07a"],"art":"wheel"}),
+ g("b3","Burnout 3: Takedown","Corrida","antoxa2584x/burnout3-sw","b3x.zip",{"dest":"/switch/b3x","nro":"/switch/b3x/b3x.nro","full":true,"by":"burnout3-sw","desc":"Corrida de batidas: derrube os rivais e ganhe turbo.","need":"Seu disco do Xbox extraído (não a ISO) em /switch/b3x/game.","c":["#c0392b","#f39c12"],"art":"flag"}),
+ g("black","Black","Tiro","gerisson1996/BLACK-NX-PORT","black.nro",{"dest":"/switch/black","nro":"/switch/black/black.nro","full":true,"by":"BLACK-NX","desc":"Tiroteio com destruição de cenário. Aceita a tradução em português.","need":"Seu disco (default.xbe e pastas, ou uma .iso) em /switch/black/game.","c":["#262626","#c9a227"],"art":"target"}),
+ g("smonks","Mortal Kombat: Shaolin Monks","Luta","Thorhax/ShaolinMonks-NX","shaolinmonks.nro",{"dest":"/switch/shaolinmonks","nro":"/switch/shaolinmonks/shaolinmonks.nro","full":true,"by":"OpenShao","desc":"Liu Kang e Kung Lao em uma aventura de pancadaria.","need":"Seu disco do Xbox (.iso) em /switch/shaolinmonks, ou os arquivos extraídos em /switch/shaolinmonks/game.","c":["#7a1d12","#e5b24a"],"art":"hand"}),
+ g("bo2","Call of Duty: Black Ops II (Zumbis)","Tiro","AlvaroEPena/bo2-360-nx","bo2-360-nx-switch-PGO-NRO.zip",{"dest":"/","nro":"/switch/bo2zm/bo2zm.nro","full":true,"by":"bo2-360-nx","desc":"O modo zumbi do Black Ops II.","need":"Os arquivos do seu disco, extraídos no PC com o extrator do projeto, na pasta /switch/bo2zm.","c":["#2c2c2c","#e0a43a"],"art":"target"}),
+ g("mk9","Mortal Kombat Komplete Edition","Luta","Thorhax/mk9-nx","mk9.nro",{"dest":"/switch/mk9-nx","nro":"/switch/mk9-nx/mk9-nx.nro","full":true,"rename":"mk9-nx.nro","by":"mk9-nx","desc":"O Mortal Kombat de 2011, com todos os lutadores extras.","need":"No PC: o instalador do projeto gera a pasta a partir da sua .iso. Copie a pasta mk9-nx para /switch.","c":["#5c0f0f","#e6b422"],"art":"hand"}),
+ g("skate3","Skate 3","Esporte","JohnUzoka/skate-3-rust-engine-nx","skate3rust.nro",{"dest":"/switch/skate3rust","nro":"/switch/skate3rust/skate3rust.nro","full":true,"by":"skate3-rust","desc":"Port Stable de Skate 3: manobras com o analógico em Port Carverton.","need":"Os arquivos do seu disco do Xbox 360, preparados no PC conforme o guia do projeto, em /switch/skate3rust.","c":["#1f6f8b","#f2f2f2"],"art":"hills"}),
+ g("deadpool","Deadpool","Ação","BanhMi93P/deadpool-nx","deadpool-nx-*.zip",{"dest":"/","nro":"/switch/deadpool-nx/deadpool.nro","full":true,"by":"deadpool-nx","desc":"O mercenário tagarela, recompilado. Download grande (225 MB).","need":"Seus arquivos do Xbox 360 (default.xex e TransGame) em /switch/deadpool-nx/game.","c":["#9b111e","#1a1a1a"],"art":"sword"}),
+ g("sdogs","Sleeping Dogs","Ação","BanhMi93P/sleeping-dogs-nx","sleeping-dogs-nx-*.zip",{"dest":"/","nro":"/switch/Sleeping_Dogs-nx/Sleeping_Dogs-nx.nro","full":true,"by":"sleeping-dogs-nx","desc":"Policial infiltrado nas tríades de Hong Kong.","need":"Seus arquivos do Xbox 360 em /switch/Sleeping_Dogs-nx/game e a Title Update 1 em /switch/Sleeping_Dogs-nx/update.","c":["#1d2b3a","#e04e39"],"art":"dusk"}),
+ g("nfsmw","Need for Speed: Most Wanted","Corrida","StevensND/nfsmw-nx","nfsmw-nx.nro",{"dest":"/switch/nfsmw-nx","nro":"/switch/nfsmw-nx/nfsmw-nx.nro","full":true,"by":"nfsmw-nx","desc":"Fuja da polícia em Rockport. Uma versão serve para todas as edições.","need":"No PC: o instalador do projeto prepara a pasta a partir da sua .iso. Copie a pasta nfsmw-nx para /switch.","c":["#2a2a2a","#a6d63a"],"art":"wheel"}),
+ g("asura","Asura's Wrath","Ação","BanhMi93P/asura-nx","asura-nx-*.zip",{"dest":"/","nro":"/switch/asura-nx/asurawrath_nx.nro","full":true,"by":"asura-nx","desc":"Fúria em forma de anime interativo. Download muito grande (375 MB).","need":"Seus arquivos do Xbox 360 (default.xex e BCGame) em /switch/asura-nx/game.","c":["#7a1a0e","#f0a030"],"art":"planet"}),
+ g("usf4","Ultra Street Fighter IV","Luta","Thorhax/usf4-nx","usf4.nro",{"dest":"/switch/usf4-nx","nro":"/switch/usf4-nx/usf4.nro","full":true,"by":"usf4-nx","desc":"Street Fighter IV na versão mais completa.","need":"No PC: o instalador do projeto gera a pasta a partir da sua .iso. Copie a pasta usf4-nx para /switch.","c":["#16418c","#f2b134"],"art":"hand"}),
+ g("mgr","Metal Gear Rising: Revengeance","Ação","tuancapoo/mgr-nx-deko","mgr.nro",{"dest":"/switch/mgr-nx-deko","nro":"/switch/mgr-nx-deko/mgr.nro","full":true,"by":"mgr-nx-deko","desc":"Raiden cortando tudo em alta velocidade.","need":"No PC: prepare os arquivos da sua cópia (EUA/Europa) com o guia do projeto e copie para /switch/mgr-nx-deko.","c":["#3a3a3a","#d83a3a"],"art":"sword"}),
+ g("fnv","Fallout: New Vegas","RPG","CypherNoodle/FNV-NX","FNV-NX-*-installer-runtime.zip",{"dest":"/","nro":"/switch/fnv-nx/fnv.nro","full":true,"by":"FNV-NX","desc":"O deserto de Mojave inteiro no portátil.","need":"Seus arquivos do Xbox 360 com a Title Update 5 (default.xex, default.xexp e Data) em /switch/fnv-nx/game_root.","c":["#7a5a2a","#f2c46b"],"art":"tower"}),
+ g("blops","Call of Duty: Black Ops","Tiro","HDErick/OpenBLOPS-NX","OpenBLOPS-NX.zip",{"dest":"/","nro":"/switch/OpenBLOPS-NX/OpenBLOPS-NX.nro","full":true,"by":"OpenBLOPS-NX","desc":"Campanha e zumbis do Black Ops, com versão multijogador à parte.","need":"Os arquivos da sua versão de PC em /switch/OpenBLOPS-NX.","c":["#2b2b2b","#c48a2c"],"art":"target"}),
+ g("mcj","Minecraft: Java Edition","Livres","KoHaku743/horizon-nx","horizon-switch-*.zip",{"dest":"/","nro":"/switch/horizon/horizon.nro","full":true,"by":"horizon-nx","desc":"Uma versão do Minecraft Java para o Switch, feita do zero. Entra em servidores online.","need":"No PC: prepare os arquivos com o app horizon-nx-companion e a sua conta do Minecraft Java, e copie para /switch/horizon/resources.","c":["#5d9c3f","#8b5a2b"],"art":"blocks"}),
+ g("fo2","Fallout 2","RPG","ryandeering/fallout2-ce-switch","fallout2-ce.nro",{"dest":"/switch","nro":"/switch/fallout2-ce.nro","full":true,"by":"Fallout 2 CE","desc":"O RPG pós-apocalíptico clássico, no motor Community Edition.","need":"Os arquivos do seu Fallout 2 de PC (master.dat, critter.dat, pasta data) em /switch/fallout2.","c":["#6b4f2a","#e0c27a"],"art":"tower"}),
+ g("sh2","Silent Hill 2","Terror","cutarev/sh2-nx","sh2-nx.nro",{"dest":"/switch/sh2-nx","nro":"/switch/sh2-nx/sh2-nx.nro","full":true,"by":"sh2-nx","desc":"O terror psicológico em Silent Hill, a partir da versão de PC.","need":"Os arquivos da sua versão de PC de Silent Hill 2 em /switch/sh2-nx, como o guia do projeto mostra.","c":["#3b3b3b","#9a8f7a"],"art":"house"}),
 ];
 // Console de lançamento de cada jogo, na ordem do menu: nome|ícone|ano|cor
 const consoles=[
- ["Nintendo 64|n64|1996|#1f5f4a",["soh","2ship","ghost","dock","pd"]],
- ["GameCube|gc|2001|#4a3a86",["dusk","mkdd","acgc"]],
+ ["Nintendo 64|n64|1996|#1f5f4a",["soh","2ship","ghost","dock","pd","mk64","ssb","conker","dk64"]],
+ ["GameCube|gc|2001|#4a3a86",["dusk","ww","mkdd","acgc","strikers"]],
+ ["Wii|wii|2006|#3d8fc4",["nsmbw"]],
  ["Game Boy Advance|gba|2001|#3a4fa0",["tmc"]],
  ["Nintendo 3DS|n3ds|2011|#8c2f3f",["oot3d"]],
  ["Switch 2|sw2|2025|#a8382c",["ootr","bananza","pokopia","mtf","ff","mew"]],
  ["Mega Drive|md|1988|#2a4a6e",["s3air"]],
- ["PlayStation 2|ps2|2000|#24408a",["gtasa"]],
- ["Xbox 360|x360|2005|#4a7a2a",["unleashed"]],
- ["PC|pc||#2f5a66",["hl2","fh2","orct2","nxe","ottd","srb2","srb2k","smw","2048"]],
+ ["PlayStation|ps1|1994|#5b6170",["tk3"]],
+ ["PlayStation 2|ps2|2000|#24408a",["gtasa","gow"]],
+ ["Xbox|xbox|2001|#2f7a3a",["halo","nfsu2","nfsu1","nfsc","b3","black","smonks"]],
+ ["Xbox 360|x360|2005|#4a7a2a",["unleashed","bo2","mk9","skate3","deadpool","sdogs","nfsmw","asura","usf4","mgr","fnv"]],
+ ["PC|pc||#2f5a66",["blops","mcj","fo2","sh2","hl2","fh2","orct2","nxe","ottd","srb2","srb2k","smw","2048"]],
 ];
 for(const p of ports){const c=consoles.filter(c=>c[1].includes(p.id));if(c.length!==1)throw Error("console de "+p.id);p.series=p.rail;p.rail=c[0][0].split("|")[0]}
 const order=consoles.flatMap(c=>c[1]);
@@ -81,7 +114,13 @@ const gfx={
 };
 const check={soh:["oot.o2r|oot-mq.o2r"],"2ship":["mm.o2r"],ghost:["*.z64"],dock:["bk.o2r"],pd:["data/pd.ntsc-final.z64"],dusk:["game.iso"],
  mkdd:["*.iso|*.gcm|*.ciso|*.rvz"],acgc:["*.iso|*.gcm|*.ciso"],tmc:["*.gba"],s3air:["*.bin|*.md|*.gen"],fh2:["ANIM","DATA","MAPS","MUSIC"],
- oot3d:["*"],gtasa:["*"],unleashed:["*"],hl2:["*"],orct2:["*"]};
+ oot3d:["*"],gtasa:["*"],unleashed:["*"],hl2:["*"],orct2:["*"],
+ mk64:["mk64.o2r|*.z64"],ssb:["*"],conker:["conker.z64"],dk64:["*.z64"],ww:["*.iso|*.gcm|*.rvz|*.ciso"],strikers:["*.iso|*.gcm|*.ciso|*.gcz|files"],
+ nsmbw:["*.iso|*.ciso|*.wbfs|*.wia|*.rvz|discs"],tk3:["disc"],gow:["*"],halo:["halo.iso|halo.xiso|maps"],
+ nfsu2:["game/default.xbe"],nfsc:["game/default.xbe"],nfsu1:["game/default.xbe"],b3:["game/default.xbe"],black:["game|*.iso"],smonks:["*.iso|game"],
+ bo2:["*"],mk9:["game_root"],skate3:["*"],deadpool:["game/default.xex|game_root/default.xex"],sdogs:["game/default.xex|game_root/default.xex"],
+ nfsmw:["*"],asura:["game/default.xex|game_root/default.xex"],usf4:["*"],mgr:["*"],fnv:["game_root/default.xex"],
+ blops:["*"],mcj:["resources"],fo2:["fallout2/master.dat"],sh2:["*"]};
 for(const p of ports)if(check[p.id])p.check=check[p.id];
 // Clocks dos guias, no formato CPU|GPU|RAM em MHz
 const clocks={bananza:"1581|614|1600",ootr:"1785|614|1600"};
@@ -100,6 +139,9 @@ const icons={
  md:ic(pa("M14 62Q80 30 146 62V104Q146 120 130 120H30Q14 120 14 104Z"),ci(80,78,26)+re(28,102,26,7,3)+re(106,102,26,7,3)),
  ps2:ic(re(50,14,44,124,4)+re(98,28,16,110,3)+re(38,140,88,8,3),re(58,28,28,5,2)+re(58,42,28,5,2)+re(58,56,28,5,2)+ci(72,122,5)),
  x360:ic(pa("M46 14Q80 22 114 14 104 80 114 146 80 138 46 146 56 80 46 14Z"),re(76,26,8,62,4)+ci(80,116,13)),
+ wii:ic(re(58,10,44,140,10),re(70,24,20,6,3)+ci(80,128,8)),
+ ps1:ic(re(12,40,136,80,10),ci(46,80,22)+re(92,62,40,8,3)+re(92,78,40,8,3)+re(92,94,40,8,3)),
+ xbox:ic(ci(80,80,66),pa("M46 44H62L80 68 98 44H114L90 80 114 116H98L80 92 62 116H46L70 80Z")),
  pc:ic(re(14,24,132,86,9)+re(68,110,24,20)+re(44,128,72,10,5),re(24,34,112,66,3)),
  fav:ic(pa("M80 12 99 56 146 60 110 91 121 138 80 113 39 138 50 91 14 60 61 56Z")),
  saves:ic(pa("M22 22H118L138 42V138H22Z"),re(46,22,62,40,4)+re(42,82,76,46,6)),
@@ -112,7 +154,7 @@ const st=n=>"https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/
 const hb=n=>"https://switch.cdn.fortheusers.org/packages/"+n+"/icon.png";
 const wk=n=>"https://upload.wikimedia.org/wikipedia/"+n;
 const gh=n=>"https://raw.githubusercontent.com/"+n;
-const N64="Nintendo_-_Nintendo_64",GC="Nintendo_-_GameCube";
+const N64="Nintendo_-_Nintendo_64",GC="Nintendo_-_GameCube",XB="Microsoft_-_Xbox";
 const covers={
  soh:lr(N64,"Legend of Zelda, The - Ocarina of Time (USA)"),"2ship":lr(N64,"Legend of Zelda, The - Majora's Mask (USA)"),
  oot3d:lr("Nintendo_-_Nintendo_3DS","Legend of Zelda, The - Ocarina of Time 3D (USA) (En,Fr,Es)"),dusk:lr(GC,"Legend of Zelda, The - Twilight Princess (USA)"),
@@ -122,6 +164,14 @@ const covers={
  hl2:st(220),gtasa:st(12120),orct2:st(285330),ottd:st(1536610),mew:st(686060),srb2:hb("sonicroboblast2"),srb2k:hb("SRB2Kart"),
  ootr:wk("en/7/7a/OcarinaofTime2026.jpeg"),bananza:wk("en/0/01/Donkey_Kong_Bananza_updated_box_art.png"),pokopia:wk("en/6/6a/Pok%C3%A9mon_Pokopia_box_art.png"),mtf:wk("en/thumb/1/1a/MarioTennisFever.webp/330px-MarioTennisFever.webp.png"),ff:wk("en/0/03/FAST_Fusion.jpg"),
  nxe:wk("en/8/83/Cave_Story_title_screen.png"),smw:gh("mmatyas/supermariowar/HEAD/docs/gfx/docs/splash.png"),"2048":gh("gabrielecirulli/2048/HEAD/meta/apple-touch-startup-image-640x920.png"),
+ mk64:lr(N64,"Mario Kart 64 (USA)"),ssb:lr(N64,"Super Smash Bros. (USA)"),conker:lr(N64,"Conker's Bad Fur Day (USA)"),dk64:lr(N64,"Donkey Kong 64 (USA)"),
+ ww:lr(GC,"Legend of Zelda, The - The Wind Waker (USA)"),strikers:lr(GC,"Super Mario Strikers (USA)"),nsmbw:lr("Nintendo_-_Wii","New Super Mario Bros. Wii (USA)"),
+ tk3:lr("Sony_-_PlayStation","Tekken 3 (USA)"),gow:wk("en/5/5d/God_of_War_Collection_Cover.jpg"),
+ halo:lr(XB,"Halo - Combat Evolved (USA)"),nfsu2:lr(XB,"Need for Speed - Underground 2 (USA)"),nfsc:lr(XB,"Need for Speed - Carbon (USA)"),nfsu1:lr(XB,"Need for Speed - Underground (USA)"),
+ b3:lr(XB,"Burnout 3 - Takedown (USA)"),black:lr(XB,"Black (USA)"),smonks:lr(XB,"Mortal Kombat - Shaolin Monks (USA, Europe) (En,Fr,De,Es,It)"),
+ bo2:st(202970),mk9:wk("en/1/1f/Mortal_Kombat_box_art.png"),skate3:wk("en/8/84/Skate-3-Boxart.jpg"),deadpool:wk("en/4/41/Deadpool_video_game_cover.png"),sdogs:st(307690),
+ nfsmw:wk("en/8/8e/Need_for_Speed_Most_Wanted_Box_Art.jpg"),asura:wk("en/d/d8/Asura%27s_Wrath_Cover_Art.png"),usf4:st(45760),mgr:st(235460),fnv:st(22380),
+ blops:st(42700),mcj:gh("KoHaku743/horizon-nx/HEAD/docs/media/brand/icon-1024.png"),fo2:st(38410),sh2:wk("en/9/95/Silent_Hill_2.jpg"),
 };
 for(const p of ports)if(!covers[p.id])throw Error("port sem capa: "+p.id);
 for(const id in covers)if(!ports.some(p=>p.id===id))throw Error("capa sem port: "+id);

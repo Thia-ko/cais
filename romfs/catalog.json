@@ -1,14 +1,17 @@
 {
  "version": 1,
- "downloads_date": "2026-12-21",
+ "downloads_date": "2026-12-24",
  "rails": [
   "Nintendo 64|n64|1996|#1f5f4a",
   "GameCube|gc|2001|#4a3a86",
+  "Wii|wii|2006|#3d8fc4",
   "Game Boy Advance|gba|2001|#3a4fa0",
   "Nintendo 3DS|n3ds|2011|#8c2f3f",
   "Switch 2|sw2|2025|#a8382c",
   "Mega Drive|md|1988|#2a4a6e",
+  "PlayStation|ps1|1994|#5b6170",
   "PlayStation 2|ps2|2000|#24408a",
+  "Xbox|xbox|2001|#2f7a3a",
   "Xbox 360|x360|2005|#4a7a2a",
   "PC|pc||#2f5a66"
  ],
@@ -56,7 +59,7 @@
      }
     }
    ],
-   "downloads": 5816,
+   "downloads": 5904,
    "color": "#1f6b4a",
    "accent": "#d9a441",
    "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/HEAD/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20-%20Ocarina%20of%20Time%20(USA).png"
@@ -78,7 +81,7 @@
    "check": [
     "mm.o2r"
    ],
-   "downloads": 1524,
+   "downloads": 1587,
    "color": "#4b2a63",
    "accent": "#e2793f",
    "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/HEAD/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20-%20Majora's%20Mask%20(USA).png"
@@ -101,7 +104,7 @@
    "check": [
     "*.z64"
    ],
-   "downloads": 2920,
+   "downloads": 2935,
    "color": "#2f62b5",
    "accent": "#f2c230",
    "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/HEAD/Named_Boxarts/Super%20Mario%2064%20(USA).png"
@@ -124,7 +127,7 @@
    "check": [
     "bk.o2r"
    ],
-   "downloads": 1613,
+   "downloads": 1634,
    "color": "#2b7f94",
    "accent": "#f28c38",
    "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/HEAD/Named_Boxarts/Banjo-Kazooie%20(USA).png"
@@ -148,10 +151,99 @@
    "check": [
     "data/pd.ntsc-final.z64"
    ],
-   "downloads": 1205,
+   "downloads": 1218,
    "color": "#24262e",
    "accent": "#e0463f",
    "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/HEAD/Named_Boxarts/Perfect%20Dark%20(USA).png"
+  },
+  {
+   "id": "mk64",
+   "title": "Mario Kart 64",
+   "rail": "Nintendo 64",
+   "kind": "github",
+   "repo": "HarbourMasters/SpaghettiKart",
+   "asset": "Spaghettify-*-Switch.zip",
+   "by": "SpaghettiKart",
+   "tag": "0.9.9.1",
+   "dest": "/switch",
+   "nro": "/switch/Spaghettify-Switch/Spaghettify.nro",
+   "full": true,
+   "desc": "O kart do Nintendo 64 em tela larga, com mods e pistas extras.",
+   "need": "mk64.o2r gerado no PC a partir da sua ROM .z64, na pasta /switch/Spaghettify-Switch.",
+   "series": "Nintendo",
+   "check": [
+    "mk64.o2r|*.z64"
+   ],
+   "downloads": 10661,
+   "color": "#d4352b",
+   "accent": "#f2c14e",
+   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/HEAD/Named_Boxarts/Mario%20Kart%2064%20(USA).png"
+  },
+  {
+   "id": "ssb",
+   "title": "Super Smash Bros.",
+   "rail": "Nintendo 64",
+   "kind": "github",
+   "repo": "delsonazevedo/BattleShip-Switch",
+   "asset": "BattleShip-Switch.zip",
+   "dest": "/",
+   "nro": "/switch/BattleShip/BattleShip.nro",
+   "full": true,
+   "by": "BattleShip",
+   "desc": "A primeira luta da turma da Nintendo, rodando nativo.",
+   "need": "Os arquivos gerados a partir da sua ROM americana, em /switch/BattleShip.",
+   "series": "Nintendo",
+   "check": [
+    "*"
+   ],
+   "downloads": 2148,
+   "color": "#c0392b",
+   "accent": "#f5d76e",
+   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/HEAD/Named_Boxarts/Super%20Smash%20Bros.%20(USA).png"
+  },
+  {
+   "id": "conker",
+   "title": "Conker's Bad Fur Day",
+   "rail": "Nintendo 64",
+   "kind": "github",
+   "repo": "DomazinUS/CBFD-Switch",
+   "asset": "ConkerRecomp.nro",
+   "dest": "/switch/ConkerRecomp",
+   "nro": "/switch/ConkerRecomp/ConkerRecomp.nro",
+   "full": true,
+   "by": "CBFD-NX",
+   "desc": "O esquilo boca suja a 60 fps, recompilado para o Switch.",
+   "need": "Sua ROM americana (Rev 0) como conker.z64 em /switch/ConkerRecomp.",
+   "series": "Nintendo",
+   "check": [
+    "conker.z64"
+   ],
+   "downloads": 1518,
+   "color": "#8a5a2b",
+   "accent": "#e8b04a",
+   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/HEAD/Named_Boxarts/Conker's%20Bad%20Fur%20Day%20(USA).png"
+  },
+  {
+   "id": "dk64",
+   "title": "Donkey Kong 64",
+   "rail": "Nintendo 64",
+   "kind": "github",
+   "repo": "Trinalord777/DK64Recomp-NX",
+   "asset": "DK64Recomp-NX-*.zip",
+   "dest": "/",
+   "nro": "/switch/dk64recomp/dk64recomp.nro",
+   "full": true,
+   "by": "DK64Recomp NX",
+   "desc": "A aventura da família Kong recompilada, com opções novas.",
+   "need": "Sua ROM americana .z64 em /switch/dk64recomp.",
+   "series": "Nintendo",
+   "check": [
+    "*.z64"
+   ],
+   "downloads": 1385,
+   "color": "#7a4a1c",
+   "accent": "#f2c230",
+   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/HEAD/Named_Boxarts/Donkey%20Kong%2064%20(USA).png"
   },
   {
    "id": "dusk",
@@ -171,10 +263,32 @@
     "game.iso"
    ],
    "perf": "Quadros|30 fps constantes, segundo o autor\nResolução|720p no portátil",
-   "downloads": 2581,
+   "downloads": 2617,
    "color": "#59402f",
    "accent": "#e8b04a",
    "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/HEAD/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20-%20Twilight%20Princess%20(USA).png"
+  },
+  {
+   "id": "ww",
+   "title": "The Wind Waker",
+   "rail": "GameCube",
+   "kind": "github",
+   "repo": "centollOS/SwitchWaker",
+   "asset": "SwitchWaker-*-switch.zip",
+   "dest": "/",
+   "nro": "/switch/switchwaker/switchwaker.nro",
+   "full": true,
+   "by": "SwitchWaker",
+   "desc": "O Grande Mar em tela larga. A versão americana; a europeia está no repositório.",
+   "need": "Seu disco americano (GZLE01) em .iso na pasta /switch/switchwaker.",
+   "series": "Zelda",
+   "check": [
+    "*.iso|*.gcm|*.rvz|*.ciso"
+   ],
+   "downloads": 8859,
+   "color": "#1e7fb8",
+   "accent": "#f4e3a1",
+   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/HEAD/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20-%20The%20Wind%20Waker%20(USA).png"
   },
   {
    "id": "mkdd",
@@ -193,7 +307,7 @@
    "check": [
     "*.iso|*.gcm|*.ciso|*.rvz"
    ],
-   "downloads": 13801,
+   "downloads": 14589,
    "color": "#c43a2b",
    "accent": "#ffd34e",
    "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/HEAD/Named_Boxarts/Mario%20Kart%20-%20Double%20Dash!!%20(USA).png"
@@ -215,10 +329,54 @@
    "check": [
     "*.iso|*.gcm|*.ciso"
    ],
-   "downloads": 527,
+   "downloads": 541,
    "color": "#3c8f6b",
    "accent": "#f3d7a0",
    "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/HEAD/Named_Boxarts/Animal%20Crossing%20(USA).png"
+  },
+  {
+   "id": "strikers",
+   "title": "Super Mario Strikers",
+   "rail": "GameCube",
+   "kind": "github",
+   "repo": "new-coke/strikers",
+   "asset": "strikers-switch.zip",
+   "dest": "/",
+   "nro": "/switch/strikers/strikers.nro",
+   "full": true,
+   "by": "new-coke",
+   "desc": "Futebol sem regras, com resolução maior e jogo online.",
+   "need": "Seu disco (.iso, .gcm, .ciso ou .gcz) em /switch/strikers.",
+   "series": "Nintendo",
+   "check": [
+    "*.iso|*.gcm|*.ciso|*.gcz|files"
+   ],
+   "downloads": 1992,
+   "color": "#2e8b3a",
+   "accent": "#f0f0f0",
+   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/HEAD/Named_Boxarts/Super%20Mario%20Strikers%20(USA).png"
+  },
+  {
+   "id": "nsmbw",
+   "title": "New Super Mario Bros. Wii",
+   "rail": "Wii",
+   "kind": "github",
+   "repo": "timschneeb/nsmbw-nx",
+   "asset": "NSMBW-switch.zip",
+   "dest": "/",
+   "nro": "/switch/nsmbw/launcher.nro",
+   "full": true,
+   "by": "nsmbw-nx",
+   "desc": "Mario em 2D com até quatro jogadores. A primeira abertura leva de 5 a 10 minutos.",
+   "need": "Seu disco americano revisão 1 (SMNE01) em .iso, .wbfs, .rvz, .ciso ou .wia, em /switch/nsmbw.",
+   "series": "Nintendo",
+   "check": [
+    "*.iso|*.ciso|*.wbfs|*.wia|*.rvz|discs"
+   ],
+   "downloads": 1333,
+   "color": "#d8322b",
+   "accent": "#4aa3df",
+   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Wii/HEAD/Named_Boxarts/New%20Super%20Mario%20Bros.%20Wii%20(USA).png"
   },
   {
    "id": "tmc",
@@ -238,7 +396,7 @@
    "check": [
     "*.gba"
    ],
-   "downloads": 1031,
+   "downloads": 1039,
    "color": "#3f7d2c",
    "accent": "#e6503c",
    "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/HEAD/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20-%20The%20Minish%20Cap%20(USA).png"
@@ -260,7 +418,7 @@
    "check": [
     "*"
    ],
-   "downloads": 7712,
+   "downloads": 7929,
    "color": "#15616b",
    "accent": "#f0c65a",
    "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_3DS/HEAD/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20-%20Ocarina%20of%20Time%203D%20(USA)%20(En%2CFr%2CEs).png"
@@ -298,6 +456,7 @@
    "series": "Zelda",
    "clocks": "1785|614|1600",
    "perf": "Na bateria|24 a 28 fps na maior parte; 20 a 24 no Templo do Espírito\nCampo aberto|Lento: Hyrule Field e Lago Hylia ficam bem abaixo de 20 fps\nNo carregador|Cerca de 30 fps na maioria dos lugares\nOverclock|Usado nos testes: CPU 1785, GPU 614, RAM 1600\nCortes|Grama e plantas desligadas para ganhar velocidade\nEstado|Teste de pesquisa de um autor só, sem versão final",
+   "downloads": 497,
    "color": "#2d5a3c",
    "accent": "#e9c46a",
    "cover": "https://upload.wikimedia.org/wikipedia/en/7/7a/OcarinaofTime2026.jpeg"
@@ -395,6 +554,28 @@
    "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Mega_Drive_-_Genesis/HEAD/Named_Boxarts/Sonic%20The%20Hedgehog%203%20(USA).png"
   },
   {
+   "id": "tk3",
+   "title": "Tekken 3",
+   "rail": "PlayStation",
+   "kind": "github",
+   "repo": "markaurel13/tekken3-nx",
+   "asset": "tekken3_nx.nro",
+   "dest": "/switch/tekken3",
+   "nro": "/switch/tekken3/tekken3_nx.nro",
+   "full": true,
+   "by": "tekken3-nx",
+   "desc": "O clássico de luta do PlayStation, com filtros e resolução maior.",
+   "need": "Seu disco americano (.cue e .bin, .iso ou .chd) em /switch/tekken3/disc.",
+   "series": "Luta",
+   "check": [
+    "disc"
+   ],
+   "downloads": 1261,
+   "color": "#3a3f8f",
+   "accent": "#e2b23c",
+   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/HEAD/Named_Boxarts/Tekken%203%20(USA).png"
+  },
+  {
    "id": "gtasa",
    "title": "GTA: San Andreas",
    "rail": "PlayStation 2",
@@ -411,10 +592,186 @@
    "check": [
     "*"
    ],
-   "downloads": 3274,
+   "downloads": 3355,
    "color": "#a8452c",
    "accent": "#f6b95b",
    "cover": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/12120/library_600x900.jpg"
+  },
+  {
+   "id": "gow",
+   "title": "God of War Collection",
+   "rail": "PlayStation 2",
+   "kind": "github",
+   "repo": "gerisson1996/gow-collection-nx",
+   "asset": "gow-nx.zip",
+   "dest": "/switch/gow-nx",
+   "nro": "/switch/gow-nx/gow-nx.nro",
+   "full": true,
+   "by": "gow-collection-nx",
+   "desc": "God of War I e II, a partir da coletânea do PS Vita.",
+   "need": "Sua cópia da coletânea do PS Vita (PCSA00126 e o work.bin), preparada no PC, em /switch/gow-nx.",
+   "series": "Ação",
+   "check": [
+    "*"
+   ],
+   "downloads": 7818,
+   "color": "#8c1c13",
+   "accent": "#e0b04f",
+   "cover": "https://upload.wikimedia.org/wikipedia/en/5/5d/God_of_War_Collection_Cover.jpg"
+  },
+  {
+   "id": "halo",
+   "title": "Halo: Combat Evolved",
+   "rail": "Xbox",
+   "kind": "github",
+   "repo": "thelinkin3000/SlipstreamCE",
+   "asset": "halo-switch-release.zip",
+   "dest": "/switch/halo",
+   "nro": "/switch/halo/halo.nro",
+   "full": true,
+   "by": "SlipstreamCE",
+   "desc": "Master Chief no portátil, com a campanha completa.",
+   "need": "Seu disco do Xbox (.iso ou .xiso) como halo.iso em /switch/halo.",
+   "series": "Tiro",
+   "check": [
+    "halo.iso|halo.xiso|maps"
+   ],
+   "downloads": 6373,
+   "color": "#3f6b3a",
+   "accent": "#b8c97a",
+   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/HEAD/Named_Boxarts/Halo%20-%20Combat%20Evolved%20(USA).png"
+  },
+  {
+   "id": "nfsu2",
+   "title": "Need for Speed: Underground 2",
+   "rail": "Xbox",
+   "kind": "github",
+   "repo": "antoxa2584x/nfsu2-sw",
+   "asset": "nfsu2x.zip",
+   "dest": "/switch/nfsu2x",
+   "nro": "/switch/nfsu2x/nfsu2x.nro",
+   "full": true,
+   "by": "nfsu2-sw",
+   "desc": "Bayview à noite, carros tunados e corridas de rua.",
+   "need": "Seu disco do Xbox extraído (não a ISO) em /switch/nfsu2x/game.",
+   "series": "Corrida",
+   "check": [
+    "game/default.xbe"
+   ],
+   "downloads": 9424,
+   "color": "#2b3a8c",
+   "accent": "#5fd3f3",
+   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/HEAD/Named_Boxarts/Need%20for%20Speed%20-%20Underground%202%20(USA).png"
+  },
+  {
+   "id": "nfsu1",
+   "title": "Need for Speed: Underground",
+   "rail": "Xbox",
+   "kind": "github",
+   "repo": "antoxa2584x/nfsu1-sw",
+   "asset": "nfsu1x.zip",
+   "dest": "/switch/nfsu1x",
+   "nro": "/switch/nfsu1x/nfsu1x.nro",
+   "full": true,
+   "by": "nfsu1-sw",
+   "desc": "O primeiro Underground, com drift, arrancadas e neon.",
+   "need": "Seu disco do Xbox extraído (não a ISO) em /switch/nfsu1x/game.",
+   "series": "Corrida",
+   "check": [
+    "game/default.xbe"
+   ],
+   "downloads": 2661,
+   "color": "#3b2a6b",
+   "accent": "#3ee07a",
+   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/HEAD/Named_Boxarts/Need%20for%20Speed%20-%20Underground%20(USA).png"
+  },
+  {
+   "id": "nfsc",
+   "title": "Need for Speed: Carbon",
+   "rail": "Xbox",
+   "kind": "github",
+   "repo": "antoxa2584x/nfsc-sw",
+   "asset": "nfscx.zip",
+   "dest": "/switch/nfscx",
+   "nro": "/switch/nfscx/nfscx.nro",
+   "full": true,
+   "by": "nfsc-sw",
+   "desc": "Corridas nos cânions e disputa de território com a sua equipe.",
+   "need": "Seu disco do Xbox extraído (não a ISO) em /switch/nfscx/game.",
+   "series": "Corrida",
+   "check": [
+    "game/default.xbe"
+   ],
+   "downloads": 3646,
+   "color": "#1c1c1c",
+   "accent": "#e67e22",
+   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/HEAD/Named_Boxarts/Need%20for%20Speed%20-%20Carbon%20(USA).png"
+  },
+  {
+   "id": "b3",
+   "title": "Burnout 3: Takedown",
+   "rail": "Xbox",
+   "kind": "github",
+   "repo": "antoxa2584x/burnout3-sw",
+   "asset": "b3x.zip",
+   "dest": "/switch/b3x",
+   "nro": "/switch/b3x/b3x.nro",
+   "full": true,
+   "by": "burnout3-sw",
+   "desc": "Corrida de batidas: derrube os rivais e ganhe turbo.",
+   "need": "Seu disco do Xbox extraído (não a ISO) em /switch/b3x/game.",
+   "series": "Corrida",
+   "check": [
+    "game/default.xbe"
+   ],
+   "downloads": 2304,
+   "color": "#c0392b",
+   "accent": "#f39c12",
+   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/HEAD/Named_Boxarts/Burnout%203%20-%20Takedown%20(USA).png"
+  },
+  {
+   "id": "black",
+   "title": "Black",
+   "rail": "Xbox",
+   "kind": "github",
+   "repo": "gerisson1996/BLACK-NX-PORT",
+   "asset": "black.nro",
+   "dest": "/switch/black",
+   "nro": "/switch/black/black.nro",
+   "full": true,
+   "by": "BLACK-NX",
+   "desc": "Tiroteio com destruição de cenário. Aceita a tradução em português.",
+   "need": "Seu disco (default.xbe e pastas, ou uma .iso) em /switch/black/game.",
+   "series": "Tiro",
+   "check": [
+    "game|*.iso"
+   ],
+   "downloads": 1701,
+   "color": "#262626",
+   "accent": "#c9a227",
+   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/HEAD/Named_Boxarts/Black%20(USA).png"
+  },
+  {
+   "id": "smonks",
+   "title": "Mortal Kombat: Shaolin Monks",
+   "rail": "Xbox",
+   "kind": "github",
+   "repo": "Thorhax/ShaolinMonks-NX",
+   "asset": "shaolinmonks.nro",
+   "dest": "/switch/shaolinmonks",
+   "nro": "/switch/shaolinmonks/shaolinmonks.nro",
+   "full": true,
+   "by": "OpenShao",
+   "desc": "Liu Kang e Kung Lao em uma aventura de pancadaria.",
+   "need": "Seu disco do Xbox (.iso) em /switch/shaolinmonks, ou os arquivos extraídos em /switch/shaolinmonks/game.",
+   "series": "Luta",
+   "check": [
+    "*.iso|game"
+   ],
+   "downloads": 1577,
+   "color": "#7a1d12",
+   "accent": "#e5b24a",
+   "cover": "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_Xbox/HEAD/Named_Boxarts/Mortal%20Kombat%20-%20Shaolin%20Monks%20(USA%2C%20Europe)%20(En%2CFr%2CDe%2CEs%2CIt).png"
   },
   {
    "id": "unleashed",
@@ -434,10 +791,319 @@
     "*"
    ],
    "perf": "Peso|Alto\nOverclock|Moderado ajuda",
-   "downloads": 1530,
+   "downloads": 1572,
    "color": "#1c4fa0",
    "accent": "#ff8b3d",
    "cover": "https://upload.wikimedia.org/wikipedia/en/a/a0/Sonic_unleashed_boxart.jpg"
+  },
+  {
+   "id": "bo2",
+   "title": "Call of Duty: Black Ops II (Zumbis)",
+   "rail": "Xbox 360",
+   "kind": "github",
+   "repo": "AlvaroEPena/bo2-360-nx",
+   "asset": "bo2-360-nx-switch-PGO-NRO.zip",
+   "dest": "/",
+   "nro": "/switch/bo2zm/bo2zm.nro",
+   "full": true,
+   "by": "bo2-360-nx",
+   "desc": "O modo zumbi do Black Ops II.",
+   "need": "Os arquivos do seu disco, extraídos no PC com o extrator do projeto, na pasta /switch/bo2zm.",
+   "series": "Tiro",
+   "check": [
+    "*"
+   ],
+   "downloads": 5535,
+   "color": "#2c2c2c",
+   "accent": "#e0a43a",
+   "cover": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/202970/library_600x900.jpg"
+  },
+  {
+   "id": "mk9",
+   "title": "Mortal Kombat Komplete Edition",
+   "rail": "Xbox 360",
+   "kind": "github",
+   "repo": "Thorhax/mk9-nx",
+   "asset": "mk9.nro",
+   "dest": "/switch/mk9-nx",
+   "nro": "/switch/mk9-nx/mk9-nx.nro",
+   "full": true,
+   "rename": "mk9-nx.nro",
+   "by": "mk9-nx",
+   "desc": "O Mortal Kombat de 2011, com todos os lutadores extras.",
+   "need": "No PC: o instalador do projeto gera a pasta a partir da sua .iso. Copie a pasta mk9-nx para /switch.",
+   "series": "Luta",
+   "check": [
+    "game_root"
+   ],
+   "downloads": 2293,
+   "color": "#5c0f0f",
+   "accent": "#e6b422",
+   "cover": "https://upload.wikimedia.org/wikipedia/en/1/1f/Mortal_Kombat_box_art.png"
+  },
+  {
+   "id": "skate3",
+   "title": "Skate 3",
+   "rail": "Xbox 360",
+   "kind": "github",
+   "repo": "JohnUzoka/skate-3-rust-engine-nx",
+   "asset": "skate3rust.nro",
+   "dest": "/switch/skate3rust",
+   "nro": "/switch/skate3rust/skate3rust.nro",
+   "full": true,
+   "by": "skate3-rust",
+   "desc": "Port Stable de Skate 3: manobras com o analógico em Port Carverton.",
+   "need": "Os arquivos do seu disco do Xbox 360, preparados no PC conforme o guia do projeto, em /switch/skate3rust.",
+   "series": "Esporte",
+   "check": [
+    "*"
+   ],
+   "downloads": 2469,
+   "color": "#1f6f8b",
+   "accent": "#f2f2f2",
+   "cover": "https://upload.wikimedia.org/wikipedia/en/8/84/Skate-3-Boxart.jpg"
+  },
+  {
+   "id": "deadpool",
+   "title": "Deadpool",
+   "rail": "Xbox 360",
+   "kind": "github",
+   "repo": "BanhMi93P/deadpool-nx",
+   "asset": "deadpool-nx-*.zip",
+   "dest": "/",
+   "nro": "/switch/deadpool-nx/deadpool.nro",
+   "full": true,
+   "by": "deadpool-nx",
+   "desc": "O mercenário tagarela, recompilado. Download grande (225 MB).",
+   "need": "Seus arquivos do Xbox 360 (default.xex e TransGame) em /switch/deadpool-nx/game.",
+   "series": "Ação",
+   "check": [
+    "game/default.xex|game_root/default.xex"
+   ],
+   "downloads": 1715,
+   "color": "#9b111e",
+   "accent": "#1a1a1a",
+   "cover": "https://upload.wikimedia.org/wikipedia/en/4/41/Deadpool_video_game_cover.png"
+  },
+  {
+   "id": "sdogs",
+   "title": "Sleeping Dogs",
+   "rail": "Xbox 360",
+   "kind": "github",
+   "repo": "BanhMi93P/sleeping-dogs-nx",
+   "asset": "sleeping-dogs-nx-*.zip",
+   "dest": "/",
+   "nro": "/switch/Sleeping_Dogs-nx/Sleeping_Dogs-nx.nro",
+   "full": true,
+   "by": "sleeping-dogs-nx",
+   "desc": "Policial infiltrado nas tríades de Hong Kong.",
+   "need": "Seus arquivos do Xbox 360 em /switch/Sleeping_Dogs-nx/game e a Title Update 1 em /switch/Sleeping_Dogs-nx/update.",
+   "series": "Ação",
+   "check": [
+    "game/default.xex|game_root/default.xex"
+   ],
+   "downloads": 1768,
+   "color": "#1d2b3a",
+   "accent": "#e04e39",
+   "cover": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/307690/library_600x900.jpg"
+  },
+  {
+   "id": "nfsmw",
+   "title": "Need for Speed: Most Wanted",
+   "rail": "Xbox 360",
+   "kind": "github",
+   "repo": "StevensND/nfsmw-nx",
+   "asset": "nfsmw-nx.nro",
+   "dest": "/switch/nfsmw-nx",
+   "nro": "/switch/nfsmw-nx/nfsmw-nx.nro",
+   "full": true,
+   "by": "nfsmw-nx",
+   "desc": "Fuja da polícia em Rockport. Uma versão serve para todas as edições.",
+   "need": "No PC: o instalador do projeto prepara a pasta a partir da sua .iso. Copie a pasta nfsmw-nx para /switch.",
+   "series": "Corrida",
+   "check": [
+    "*"
+   ],
+   "downloads": 5918,
+   "color": "#2a2a2a",
+   "accent": "#a6d63a",
+   "cover": "https://upload.wikimedia.org/wikipedia/en/8/8e/Need_for_Speed_Most_Wanted_Box_Art.jpg"
+  },
+  {
+   "id": "asura",
+   "title": "Asura's Wrath",
+   "rail": "Xbox 360",
+   "kind": "github",
+   "repo": "BanhMi93P/asura-nx",
+   "asset": "asura-nx-*.zip",
+   "dest": "/",
+   "nro": "/switch/asura-nx/asurawrath_nx.nro",
+   "full": true,
+   "by": "asura-nx",
+   "desc": "Fúria em forma de anime interativo. Download muito grande (375 MB).",
+   "need": "Seus arquivos do Xbox 360 (default.xex e BCGame) em /switch/asura-nx/game.",
+   "series": "Ação",
+   "check": [
+    "game/default.xex|game_root/default.xex"
+   ],
+   "downloads": 1435,
+   "color": "#7a1a0e",
+   "accent": "#f0a030",
+   "cover": "https://upload.wikimedia.org/wikipedia/en/d/d8/Asura%27s_Wrath_Cover_Art.png"
+  },
+  {
+   "id": "usf4",
+   "title": "Ultra Street Fighter IV",
+   "rail": "Xbox 360",
+   "kind": "github",
+   "repo": "Thorhax/usf4-nx",
+   "asset": "usf4.nro",
+   "dest": "/switch/usf4-nx",
+   "nro": "/switch/usf4-nx/usf4.nro",
+   "full": true,
+   "by": "usf4-nx",
+   "desc": "Street Fighter IV na versão mais completa.",
+   "need": "No PC: o instalador do projeto gera a pasta a partir da sua .iso. Copie a pasta usf4-nx para /switch.",
+   "series": "Luta",
+   "check": [
+    "*"
+   ],
+   "downloads": 1367,
+   "color": "#16418c",
+   "accent": "#f2b134",
+   "cover": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/45760/library_600x900.jpg"
+  },
+  {
+   "id": "mgr",
+   "title": "Metal Gear Rising: Revengeance",
+   "rail": "Xbox 360",
+   "kind": "github",
+   "repo": "tuancapoo/mgr-nx-deko",
+   "asset": "mgr.nro",
+   "dest": "/switch/mgr-nx-deko",
+   "nro": "/switch/mgr-nx-deko/mgr.nro",
+   "full": true,
+   "by": "mgr-nx-deko",
+   "desc": "Raiden cortando tudo em alta velocidade.",
+   "need": "No PC: prepare os arquivos da sua cópia (EUA/Europa) com o guia do projeto e copie para /switch/mgr-nx-deko.",
+   "series": "Ação",
+   "check": [
+    "*"
+   ],
+   "downloads": 1295,
+   "color": "#3a3a3a",
+   "accent": "#d83a3a",
+   "cover": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/235460/library_600x900.jpg"
+  },
+  {
+   "id": "fnv",
+   "title": "Fallout: New Vegas",
+   "rail": "Xbox 360",
+   "kind": "github",
+   "repo": "CypherNoodle/FNV-NX",
+   "asset": "FNV-NX-*-installer-runtime.zip",
+   "dest": "/",
+   "nro": "/switch/fnv-nx/fnv.nro",
+   "full": true,
+   "by": "FNV-NX",
+   "desc": "O deserto de Mojave inteiro no portátil.",
+   "need": "Seus arquivos do Xbox 360 com a Title Update 5 (default.xex, default.xexp e Data) em /switch/fnv-nx/game_root.",
+   "series": "RPG",
+   "check": [
+    "game_root/default.xex"
+   ],
+   "downloads": 1233,
+   "color": "#7a5a2a",
+   "accent": "#f2c46b",
+   "cover": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/22380/library_600x900.jpg"
+  },
+  {
+   "id": "blops",
+   "title": "Call of Duty: Black Ops",
+   "rail": "PC",
+   "kind": "github",
+   "repo": "HDErick/OpenBLOPS-NX",
+   "asset": "OpenBLOPS-NX.zip",
+   "dest": "/",
+   "nro": "/switch/OpenBLOPS-NX/OpenBLOPS-NX.nro",
+   "full": true,
+   "by": "OpenBLOPS-NX",
+   "desc": "Campanha e zumbis do Black Ops, com versão multijogador à parte.",
+   "need": "Os arquivos da sua versão de PC em /switch/OpenBLOPS-NX.",
+   "series": "Tiro",
+   "check": [
+    "*"
+   ],
+   "downloads": 4030,
+   "color": "#2b2b2b",
+   "accent": "#c48a2c",
+   "cover": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/42700/library_600x900.jpg"
+  },
+  {
+   "id": "mcj",
+   "title": "Minecraft: Java Edition",
+   "rail": "PC",
+   "kind": "github",
+   "repo": "KoHaku743/horizon-nx",
+   "asset": "horizon-switch-*.zip",
+   "dest": "/",
+   "nro": "/switch/horizon/horizon.nro",
+   "full": true,
+   "by": "horizon-nx",
+   "desc": "Uma versão do Minecraft Java para o Switch, feita do zero. Entra em servidores online.",
+   "need": "No PC: prepare os arquivos com o app horizon-nx-companion e a sua conta do Minecraft Java, e copie para /switch/horizon/resources.",
+   "series": "Livres",
+   "check": [
+    "resources"
+   ],
+   "downloads": 4567,
+   "color": "#5d9c3f",
+   "accent": "#8b5a2b",
+   "cover": "https://raw.githubusercontent.com/KoHaku743/horizon-nx/HEAD/docs/media/brand/icon-1024.png"
+  },
+  {
+   "id": "fo2",
+   "title": "Fallout 2",
+   "rail": "PC",
+   "kind": "github",
+   "repo": "ryandeering/fallout2-ce-switch",
+   "asset": "fallout2-ce.nro",
+   "dest": "/switch",
+   "nro": "/switch/fallout2-ce.nro",
+   "full": true,
+   "by": "Fallout 2 CE",
+   "desc": "O RPG pós-apocalíptico clássico, no motor Community Edition.",
+   "need": "Os arquivos do seu Fallout 2 de PC (master.dat, critter.dat, pasta data) em /switch/fallout2.",
+   "series": "RPG",
+   "check": [
+    "fallout2/master.dat"
+   ],
+   "downloads": 1420,
+   "color": "#6b4f2a",
+   "accent": "#e0c27a",
+   "cover": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/38410/library_600x900.jpg"
+  },
+  {
+   "id": "sh2",
+   "title": "Silent Hill 2",
+   "rail": "PC",
+   "kind": "github",
+   "repo": "cutarev/sh2-nx",
+   "asset": "sh2-nx.nro",
+   "dest": "/switch/sh2-nx",
+   "nro": "/switch/sh2-nx/sh2-nx.nro",
+   "full": true,
+   "by": "sh2-nx",
+   "desc": "O terror psicológico em Silent Hill, a partir da versão de PC.",
+   "need": "Os arquivos da sua versão de PC de Silent Hill 2 em /switch/sh2-nx, como o guia do projeto mostra.",
+   "series": "Terror",
+   "check": [
+    "*"
+   ],
+   "downloads": 1792,
+   "color": "#3b3b3b",
+   "accent": "#9a8f7a",
+   "cover": "https://upload.wikimedia.org/wikipedia/en/9/95/Silent_Hill_2.jpg"
   },
   {
    "id": "hl2",
@@ -456,7 +1122,7 @@
    "check": [
     "*"
    ],
-   "downloads": 2648,
+   "downloads": 2689,
    "color": "#5b4a35",
    "accent": "#f08a24",
    "cover": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/220/library_600x900.jpg"
