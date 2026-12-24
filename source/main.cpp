@@ -461,7 +461,12 @@ static void act(int a) {
     if (a == 13) openPanel(SHORTCUT);
     if (a == 11) { setClocks(0, 0, 0); soundPlay(SND_OK); SDL_LockMutex(mtx); resultText = "Clocks de volta ao normal"; resultOk = true; SDL_UnlockMutex(mtx); }
 }
-static void openDetail() { detail = true; button = 0; SDL_LockMutex(mtx); resultText.clear(); SDL_UnlockMutex(mtx); lookup(cur()); if (rails[rail].name == "Saves") openPanel(SAVES); }
+static std::string o2nHave, o2nLatest; static bool o2nAsked = false;  // Ounce2NX: o do cartão e o mais novo (protegido por mtx)
+static void openDetail() {
+    if (cur().kind == "guide") {
+        o2nHave = nroVersion(ROOT + "/switch/ounce2nx/Ounce2NX.nro");
+        if (!o2nAsked) { o2nAsked = true; push([] { std::string t = latestTag("traumzip/Ounce2NX"); SDL_LockMutex(mtx); o2nLatest = t; SDL_UnlockMutex(mtx); }); }
+    } detail = true; button = 0; SDL_LockMutex(mtx); resultText.clear(); SDL_UnlockMutex(mtx); lookup(cur()); if (rails[rail].name == "Saves") openPanel(SAVES); }
 static void runSearch() {
     rebuild(); railPos = -1;
     if (query.empty()) return;
@@ -682,7 +687,10 @@ static void drawDetail() {
     y += soft(p.title, x, y, 44, INK, true, 760) + 2;
     std::string line = p.by;
     if (p.kind == "guide") line += "  ·  Guia";
-    else if (r.done && r.error.empty()) line += "  ·  " + r.version + "  ·  " + mb(r.size);
+    else if (r.done && r.error.empty()) {  // o download todo, não só o primeiro arquivo; o jogo em si vem da sua cópia
+        long long total = r.size; for (auto& q : r.parts) total += q.size;
+        line += "  ·  " + r.version + "  ·  " + mb(total) + (p.ready ? "" : " + seu jogo");
+    }
     soft(line, x, y, 21, DIM, false, 760); y += 44;
     y += soft(p.desc, x, y, 24, INK, false, 700) + 8;
     if (p.kind != "guide" && !p.ready) soft("Precisa dos arquivos do seu jogo.", x, y, 20, DIM);
@@ -707,6 +715,14 @@ static void drawDetail() {
         hits.push_back({{x, y, 400, 50}, [i, a] { button = (int)i; if (a) { soundPlay(SND_OK); act(a); } }});
     }
     std::string m = msg.empty() && r.done ? r.error : msg; bool okm = !msg.empty() && good;
+    if (m.empty() && p.kind == "guide") {
+        SDL_LockMutex(mtx); std::string have = o2nHave, last = o2nLatest; SDL_UnlockMutex(mtx);
+        auto bare = [](std::string v) { if (!v.empty() && (v[0] == 'v' || v[0] == 'V')) v.erase(0, 1); return v; };
+        if (have.empty()) m = "O Ounce2NX não está em /switch/ounce2nx no cartão.";
+        else if (last.empty()) { m = "Seu Ounce2NX: " + have + "."; okm = true; }
+        else if (bare(have) == bare(last)) { m = "Seu Ounce2NX está na versão mais nova, " + bare(last) + "."; okm = true; }
+        else m = "Seu Ounce2NX: " + bare(have) + ". Já saiu a " + bare(last) + ": atualize no PC e refaça o jogo.";
+    }
     if (m.empty() && in.outside) { m = "Já está no cartão, em " + in.at + "."; okm = true; }
     if (m.empty() && in.tracked && r.done && !in.partial) { m = in.version == r.version ? "Você tem a versão mais nova." : "Há uma versão nova."; okm = true; }
     if (!m.empty()) soft(m, x, 616, 20, okm ? OKC : HOT, false, 776);

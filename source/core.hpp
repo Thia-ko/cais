@@ -54,6 +54,8 @@ std::string readSetting(const std::string& id, const std::string& key);
 void writeSetting(const std::string& id, const std::string& key, const std::string& value);
 std::vector<std::string> gfxNames(const Port& p);
 std::string applyGfx(const Port& p, const std::string& nroAt, int preset);  // "" = sucesso
+std::string nroVersion(const std::string& path);   // versão gravada no .nro
+std::string latestTag(const std::string& repo);    // tag do lançamento mais novo no GitHub
 bool wildcard(const char* pat, const char* s);
 // Caminho relativo seguro para um item do zip; vazio = ignorar; false = pacote recusado.
 bool mapEntry(const Port& p, std::string name, std::string& out);

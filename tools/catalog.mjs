@@ -70,7 +70,7 @@ const perf={
  dusk:["Quadros|30 fps constantes, segundo o autor","Resolução|720p no portátil"],
  unleashed:["Peso|Alto","Overclock|Moderado ajuda"],
 };
-const ounce="Gere o jogo a partir do seu dump, no app do Ounce2NX para PC. O Cais não baixa este jogo.";
+const ounce="Gere o jogo a partir do seu dump, no app do Ounce2NX para PC. O Cais não baixa este jogo.\nSaiu versão nova do Ounce2NX? Atualize o app no PC, gere o jogo de novo e instale por cima. Se o jogo travar, esvazie o cache no Ounce2NX.nro (System, Check cache, Empty cache) e reinicie.";
 // Presets gráficos: só onde o formato do arquivo foi conferido no código do port.
 // "f:1.5" grava um número com casas decimais; null apaga a chave e volta ao padrão do port.
 const SOH="CVars.gSettings.";

@@ -392,7 +392,7 @@ void prepareCoverDir(const std::vector<Port>& ports) {
     if (FILE* f = fopen(path.c_str(), "wb")) { fwrite(t.data(), 1, t.size(), f); fclose(f); }
 }
 // ---------------------------------------------------------------- ports instalados por fora
-static std::string nacpName(const std::string& path) {  // nome do app gravado dentro do .nro
+static std::string nacpField(const std::string& path, bool version) {  // nome ou versão gravados dentro do .nro
     FILE* f = fopen(path.c_str(), "rb");
     if (!f) return "";
     unsigned char h[0x80], a[0x38]; std::string name; uint32_t size = 0; uint64_t off = 0, len = 0;
@@ -401,7 +401,9 @@ static std::string nacpName(const std::string& path) {  // nome do app gravado d
         if (!fseek(f, size, SEEK_SET) && fread(a, 1, sizeof a, f) == sizeof a && !memcmp(a, "ASET", 4)) {
             memcpy(&off, a + 0x18, 8); memcpy(&len, a + 0x20, 8);
             char n[0x201];
-            for (int l = 0; len >= 0x4000 && l < 16 && name.empty(); l++) {
+            if (version) {
+                if (len >= 0x4000 && !fseek(f, (long)(size + off + 0x3060), SEEK_SET) && fread(n, 1, 0x10, f) == 0x10) { n[0x10] = 0; name = n; }
+            } else for (int l = 0; len >= 0x4000 && l < 16 && name.empty(); l++) {
                 if (fseek(f, (long)(size + off + l * 0x300), SEEK_SET) || fread(n, 1, 0x200, f) != 0x200) break;
                 n[0x200] = 0; name = n;
             }
@@ -409,6 +411,14 @@ static std::string nacpName(const std::string& path) {  // nome do app gravado d
     }
     fclose(f);
     return name;
+}
+static std::string nacpName(const std::string& path) { return nacpField(path, false); }
+std::string nroVersion(const std::string& path) { return nacpField(path, true); }
+std::string latestTag(const std::string& repo) {
+    std::string body; Sink k; k.s = &body; k.max = 4 << 20;
+    if (!fetch("https://api.github.com/repos/" + repo + "/releases/latest", k, false).empty()) return "";
+    json_t* j = json_loads(body.c_str(), 0, nullptr); std::string t = str(j, "tag_name"); json_decref(j);
+    return t;
 }
 static std::string squash(const std::string& s) { std::string o; for (unsigned char c : s) if (isalnum(c)) o += (char)tolower(c); return o; }
 std::map<std::string, std::string> scanSwitch(const std::vector<Port>& ports) {
